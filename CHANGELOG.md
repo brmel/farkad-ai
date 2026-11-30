@@ -5,6 +5,11 @@ format. Before 1.0 a minor version may break the interface; each break is marked
 
 ## [Unreleased]
 
+### Fixed
+
+- `import farkad_ai` works without the `google` extra: the package root no longer exports
+  `VertexModel`; import it from `farkad_ai.models.vertex` with `farkad-ai[google]` installed.
+
 ## [0.35.0] - 2026-11-25
 
 ### Changed
