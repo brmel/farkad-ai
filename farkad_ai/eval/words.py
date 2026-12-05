@@ -10,20 +10,3 @@ def words(said: str) -> list[str]:
         if unicodedata.category(c) != "Mn"
     )
     return "".join(kept).split()
-
-
-def word_errors(reference: str, heard: str) -> int:
-    wanted_words, heard_words = words(reference), words(heard)
-    previous = list(range(len(heard_words) + 1))
-    for row, wanted in enumerate(wanted_words, start=1):
-        current = [row]
-        for column, found in enumerate(heard_words, start=1):
-            current.append(
-                min(
-                    previous[column] + 1,
-                    current[column - 1] + 1,
-                    previous[column - 1] + (wanted != found),
-                )
-            )
-        previous = current
-    return previous[-1]
