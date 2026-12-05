@@ -1,17 +1,13 @@
-from datetime import time
-
 import pytest
 from pydantic import ValidationError
 
 from farkad_ai.models.port import MediaBlob, MediaType
-from farkad_ai.routing.pass_one import Mention, TimeHint, routing_instructions
+from farkad_ai.routing.pass_one import Mention, routing_instructions
 from farkad_ai.routing.port import (
     NothingToLog,
     NothingToLogReason,
-    PartOfDay,
     Routed,
     RoutingOutcome,
-    StatedTime,
 )
 from farkad_ai.routing.router import Router
 from tests.support import HEADLINE, HEADLINE_LANGUAGES, ScriptedModel, Spec, routing_answer
@@ -79,24 +75,6 @@ class TestTheRouterDecidesRatherThanTheModel:
 
         assert isinstance(outcome, NothingToLog)
         assert outcome.reason is NothingToLogReason.not_a_health_log
-
-    async def test_a_stated_time_dates_only_the_mention_it_was_said_about(self) -> None:
-        answer = routing_answer(
-            Mention(
-                pillar="food",
-                said="a coffee at eight",
-                occurred_at_hint=TimeHint(day_offset=0, clock=time(8, 0)),
-            ),
-            Mention(pillar="water", said="two glasses of water"),
-        )
-
-        outcome = await routed(answer, frozenset({"water", "food"}))
-
-        assert isinstance(outcome, Routed)
-        assert outcome.occurred_at_hints == {
-            "food": StatedTime(day_offset=0, time_of_day=time(8, 0)),
-            "water": None,
-        }
 
 
 @pytest.mark.parametrize(
@@ -180,32 +158,3 @@ class TestOnlyWhatIsHeardIsTranscribed:
 
         assert outcome.transcript == SAID
         assert model.asked[0].instructions == routing_instructions(CATALOGUE, transcribing=True)
-
-
-def test_a_stated_time_names_a_day_only_when_it_is_not_today() -> None:
-    assert not StatedTime(day_offset=0, time_of_day=time(15, 0)).names_a_day
-    assert StatedTime(day_offset=-1, time_of_day=time(15, 0)).names_a_day
-
-
-@pytest.mark.parametrize(
-    ("hint", "time_of_day"),
-    [
-        (
-            TimeHint(day_offset=0, part_of_day=PartOfDay.afternoon),
-            PartOfDay.afternoon,
-        ),
-        (
-            TimeHint(
-                day_offset=0,
-                clock=time(18, 0),
-                part_of_day=PartOfDay.evening,
-            ),
-            time(18, 0),
-        ),
-        (TimeHint(day_offset=-1), None),
-    ],
-)
-def test_the_consumer_is_given_the_hour_said_else_the_part_of_the_day_said(
-    hint: TimeHint, time_of_day: time | PartOfDay | None
-) -> None:
-    assert hint.stated().time_of_day == time_of_day

@@ -38,6 +38,7 @@ class EntryRecomputer:
             pillar,
             step=PipelineStep.recompute,
             tier=ModelTier.standard,
+            entry_schema=pillar.entry_schema,
             stated=json.dumps(dict(stated), ensure_ascii=False, sort_keys=True),
         )
         if not entries:
