@@ -9,7 +9,7 @@
         "category": "night",
         "duration_minutes": 300.0,
         "when": {
-          "day_offset": 0,
+          "day_offset": -1,
           "clock": null,
           "part_of_day": "night"
         }
@@ -21,6 +21,6 @@
     "input_tokens": 1054,
     "cached_input_tokens": 0,
     "output_tokens": 69,
-    "latency_ms": 865
+    "latency_ms": 947
   }
 }

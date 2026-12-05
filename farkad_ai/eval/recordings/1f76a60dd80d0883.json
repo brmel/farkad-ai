@@ -16,7 +16,7 @@
     "model": "gemini-3.5-flash-lite",
     "input_tokens": 1050,
     "cached_input_tokens": 0,
-    "output_tokens": 19,
-    "latency_ms": 848
+    "output_tokens": 37,
+    "latency_ms": 755
   }
 }

@@ -33,7 +33,8 @@ swam, then had a sauna" logs both.
 A mention keeps every word about when its thing happened, including a day or an hour the
 user said once for several things: in "yesterday, a pear at ten and tea at four" the pear's
 words are "yesterday, a pear at ten". Several times said for one kind of thing are several
-things: "a glass at 10, at 11 and at noon" is three mentions, each with its own hour.
+things, each with its own hour and its own share of the amount: "three glasses at 10, 11 and
+noon" is three mentions, "a glass at 10", "a glass at 11" and "a glass at noon".
 
 Even the shortest log is a log: "a cup", "coffee" or any one thing named alone, with no
 verb and no amount, records that thing.

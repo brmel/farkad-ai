@@ -5,6 +5,15 @@ format. Before 1.0 a minor version may break the interface; each break is marked
 
 ## [Unreleased]
 
+## [0.36.1] - 2026-12-05
+
+### Fixed
+
+- A kind of thing said at several hours is split into mentions that each carry their own share
+  of the amount: "three glasses at 10, 11 and noon" is three glasses, not three times three.
+- `VertexModel` caps an answer at `MAX_OUTPUT_TOKENS`; an answer that runs on is refused as
+  unparsed instead of billed in full.
+
 ## [0.36.0] - 2026-12-05
 
 ### Changed
@@ -450,7 +459,8 @@ format. Before 1.0 a minor version may break the interface; each break is marked
 - Gemini on Vertex AI, Claude and OpenAI behind one interface; long-term memory; an offline eval
   on recorded answers; the `farkad-ai` command.
 
-[Unreleased]: https://github.com/brmel/farkad-ai/compare/v0.36.0...HEAD
+[Unreleased]: https://github.com/brmel/farkad-ai/compare/v0.36.1...HEAD
+[0.36.1]: https://github.com/brmel/farkad-ai/compare/v0.36.0...v0.36.1
 [0.36.0]: https://github.com/brmel/farkad-ai/compare/v0.35.0...v0.36.0
 [0.35.0]: https://github.com/brmel/farkad-ai/compare/v0.34.0...v0.35.0
 [0.34.0]: https://github.com/brmel/farkad-ai/compare/v0.33.0...v0.34.0
