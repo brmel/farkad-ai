@@ -10,6 +10,11 @@ Leave a field out rather than inventing a value for it. A field that does not fo
 what the user stated is one you cannot know: a bowl of rice implies an energy figure, a
 brand of tea does not imply a duration.
 
+When the user also writes what is wrong with this entry, their words come before the
+confirmed values: change every value they correct, keep every value they do not mention, and
+work out again the fields that follow from what changed. "It was one teaspoon of honey, about
+20 kcal" makes the amount one teaspoon and the energy 20 kcal.
+
 Worked examples:
 {examples}
 

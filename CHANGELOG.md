@@ -5,6 +5,14 @@ format. Before 1.0 a minor version may break the interface; each break is marked
 
 ## [Unreleased]
 
+## [0.37.0] - 2026-12-05
+
+### Added
+
+- `EntryRecomputer.recompute(..., said=...)` takes what the user says is wrong with an entry,
+  such as "it was one teaspoon of honey, about 20 kcal": the values it corrects change, the
+  others stay, and the fields that follow are worked out again.
+
 ## [0.36.2] - 2026-12-05
 
 ### Fixed
@@ -466,7 +474,8 @@ format. Before 1.0 a minor version may break the interface; each break is marked
 - Gemini on Vertex AI, Claude and OpenAI behind one interface; long-term memory; an offline eval
   on recorded answers; the `farkad-ai` command.
 
-[Unreleased]: https://github.com/brmel/farkad-ai/compare/v0.36.2...HEAD
+[Unreleased]: https://github.com/brmel/farkad-ai/compare/v0.37.0...HEAD
+[0.37.0]: https://github.com/brmel/farkad-ai/compare/v0.36.2...v0.37.0
 [0.36.2]: https://github.com/brmel/farkad-ai/compare/v0.36.1...v0.36.2
 [0.36.1]: https://github.com/brmel/farkad-ai/compare/v0.36.0...v0.36.1
 [0.36.0]: https://github.com/brmel/farkad-ai/compare/v0.35.0...v0.36.0

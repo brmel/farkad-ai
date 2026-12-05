@@ -43,6 +43,15 @@ async def test_the_fields_that_follow_come_back_beside_the_stated_ones() -> None
     assert recomputation.usage == a_usage(PipelineStep.recompute)
 
 
+async def test_what_the_user_says_is_wrong_is_sent_as_their_own_words() -> None:
+    model = AnswersByStep(recompute={"entries": [STATED]})
+
+    await EntryRecomputer(model).recompute(FOOD, STATED, said="it was one teaspoon")
+
+    ((asked, _),) = model.asked
+    assert asked.utterance == "it was one teaspoon"
+
+
 @pytest.mark.parametrize("entries", [[], [{"pillar": "food"}]], ids=["no entry", "only a label"])
 async def test_an_answer_that_states_nothing_is_refused(entries: list[object]) -> None:
     model = AnswersByStep(recompute={"entries": entries})
