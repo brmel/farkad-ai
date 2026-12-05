@@ -7,6 +7,7 @@ from typing import Protocol
 from pydantic import BaseModel
 
 from farkad_ai.models.port import MediaBlob, Usage
+from farkad_ai.stated_time import StatedTime
 
 
 @dataclass(frozen=True, slots=True)
@@ -56,6 +57,7 @@ class ExtractionContext:
 class ExtractedEntry:
     values: dict[str, object]
     findings: tuple[Finding, ...]
+    stated_time: StatedTime | None
 
 
 @dataclass(frozen=True, slots=True)

@@ -84,8 +84,8 @@ one out does not parse.
 | Folder | Holds |
 | --- | --- |
 | `pipeline/` | `CaptureEngine` port, `TwoPassCaptureEngine`, the `Logged` result |
-| `routing/` | pass one: topics, language, transcript, stated time, headline |
-| `extraction/` | per-topic extraction and its escalation; recompute after an edit |
+| `routing/` | pass one: topics, language, transcript, headline |
+| `extraction/` | per-topic extraction, each entry with the time stated for it, and its escalation; recompute after an edit |
 | `memory/` | the types of lasting facts and habit baselines, the model call that reads facts from a sentence, and the briefing both passes receive; the rules for keeping them are the caller's |
 | `models/` | `Model` port; `vertex.py` (Gemini), `recorded.py` (replay and record), `recording.py` (the recorded format) |
 | `prompts/` | every word the model reads: the prompt texts, what each answer's schema says about its fields, and each example topic's worked example, versioned by hash |
@@ -100,15 +100,15 @@ memory itself, not before) and an agent loop (when a step must choose its tools)
 ## How well it works
 
 Sixteen examples, three per language and a fourth in Darija, recorded on
-`gemini-3.5-flash-lite` on 2026-11-20; run `farkad-ai eval` for the full table, with p95 tokens.
+`gemini-3.5-flash-lite` on 2026-12-05; run `farkad-ai eval` for the full table, with p95 tokens.
 
 | Language | Routing | Fields | Validators | Tokens (in / out) |
 | --- | --: | --: | --: | --: |
-| English | 100% | 100% | 100% | 3,022 / 268 |
-| French | 100% | 100% | 100% | 2,846 / 240 |
-| Arabic | 100% | 100% | 100% | 2,319 / 154 |
-| Spanish | 100% | 100% | 100% | 2,652 / 213 |
-| Code-switched | 100% | 100% | 100% | 3,083 / 312 |
+| English | 100% | 100% | 100% | 3,563 / 215 |
+| French | 100% | 100% | 100% | 3,213 / 184 |
+| Arabic | 100% | 100% | 100% | 2,208 / 187 |
+| Spanish | 100% | 100% | 100% | 2,845 / 170 |
+| Code-switched | 100% | 100% | 100% | 3,626 / 294 |
 
 Every headline came back in its language's own script, at 5 words on average in English, 6 in
 French and Spanish, and 5 in Arabic. Writing headlines in four languages added 310 input and 76

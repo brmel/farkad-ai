@@ -1,3 +1,8 @@
 {
-  "LogBatch.entries": "Every entry this utterance produced"
+  "LogBatch.entries": "Every entry this utterance produced",
+  "TimeHint": "A time the user stated: which day relative to today, and the hour or the part of the\nday they named. Never a date, and never a clock the user did not say.",
+  "TimeHint.day_offset": "0 for today, -1 for yesterday, -7 for this day last week",
+  "TimeHint.clock": "Local time of day as HH:MM, only from an hour the user said for this entry; null otherwise",
+  "TimeHint.part_of_day": "The part of the day the user named, or the one a meal they named is eaten in, when they said no hour; null otherwise",
+  "SaidEntry.when": "When the user said this one entry happened, or null if they did not say"
 }

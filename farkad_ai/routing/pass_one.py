@@ -1,13 +1,12 @@
 from __future__ import annotations
 
 from collections.abc import Iterable, Mapping
-from datetime import time
 from typing import Any
 
-from pydantic import BaseModel, ConfigDict, Field, create_model, field_validator
+from pydantic import BaseModel, ConfigDict, Field, create_model
 
 from farkad_ai.prompts import prompt, schema_words
-from farkad_ai.routing.port import PartOfDay, PillarSpec, StatedTime
+from farkad_ai.routing.port import PillarSpec
 
 _WORDS = schema_words("pass_one")
 INSTRUCTIONS = prompt("pass_one")
@@ -32,27 +31,6 @@ def _listed(lines: Iterable[str]) -> str:
     return "\n".join(f"- {line}" for line in lines)
 
 
-class TimeHint(BaseModel):
-    __doc__ = _WORDS["TimeHint"]
-    model_config = ConfigDict(extra="forbid")
-
-    day_offset: int = Field(description=_WORDS["TimeHint.day_offset"])
-    clock: time | None = Field(default=None, description=_WORDS["TimeHint.clock"])
-    part_of_day: PartOfDay | None = Field(default=None, description=_WORDS["TimeHint.part_of_day"])
-
-    @field_validator("clock")
-    @classmethod
-    def _drop_offset(cls, clock: time | None) -> time | None:
-        """Gemini answers "at eleven" with `23:00:00Z`, and the Z is formatting, not a zone."""
-        return clock.replace(tzinfo=None) if clock else clock
-
-    def stated(self) -> StatedTime:
-        return StatedTime(
-            day_offset=self.day_offset,
-            time_of_day=self.clock if self.clock is not None else self.part_of_day,
-        )
-
-
 class Headline(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -66,9 +44,6 @@ class Mention(BaseModel):
 
     pillar: str = Field(description=_WORDS["Mention.pillar"])
     said: str = Field(description=_WORDS["Mention.said"])
-    occurred_at_hint: TimeHint | None = Field(
-        default=None, description=_WORDS["Mention.occurred_at_hint"]
-    )
 
 
 class PassOne(BaseModel):

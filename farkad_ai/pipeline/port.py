@@ -6,7 +6,7 @@ from typing import Protocol
 
 from farkad_ai.extraction.port import ExtractedEntry, TrackedPillar
 from farkad_ai.models.port import MediaBlob, Unavailability, Usage
-from farkad_ai.routing.port import NothingToLog, StatedTime
+from farkad_ai.routing.port import NothingToLog
 
 
 @dataclass(frozen=True, slots=True)
@@ -21,7 +21,6 @@ class CaptureRequest:
 class PillarEntries:
     pillar: str
     entries: tuple[ExtractedEntry, ...]
-    occurred_at_hint: StatedTime | None
 
 
 @dataclass(frozen=True, slots=True)

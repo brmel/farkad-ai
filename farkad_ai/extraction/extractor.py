@@ -25,9 +25,12 @@ from farkad_ai.models.port import (
     Usage,
 )
 from farkad_ai.prompts import PromptAsset, prompt, schema_words, version_of
+from farkad_ai.stated_time import TimeHint
 
 INSTRUCTIONS = prompt("extraction")
 _WORDS = schema_words("extraction")
+
+_WHEN = "when"
 
 _log = logging.getLogger(__name__)
 
@@ -56,6 +59,7 @@ class PillarExtractor:
             pillar,
             step=PipelineStep.extraction,
             tier=tier,
+            entry_schema=said_entry(pillar.entry_schema),
             utterance="\n".join(context.mentions),
             media=context.media,
             briefing=context.briefing,
@@ -63,10 +67,7 @@ class PillarExtractor:
         )
         return ExtractionResult(
             pillar=pillar.pillar,
-            entries=tuple(
-                ExtractedEntry(values=entry, findings=tuple(pillar.review(entry)))
-                for entry in entries
-            ),
+            entries=tuple(_extracted(pillar, entry) for entry in entries),
             usage=usage,
         )
 
@@ -78,6 +79,7 @@ async def ask_for_entries(
     *,
     step: PipelineStep,
     tier: ModelTier,
+    entry_schema: type[BaseModel],
     utterance: str = "",
     media: tuple[MediaBlob, ...] = (),
     briefing: str = "",
@@ -93,11 +95,11 @@ async def ask_for_entries(
             utterance=utterance,
             media=media,
         ),
-        schema=answer_schema(pillar.entry_schema),
+        schema=answer_schema(entry_schema),
         tier=tier,
     )
     answered: list[dict[str, object]] = completion.value.model_dump(mode="json")["entries"]
-    kept = [entry for entry in answered if _states_something(entry, pillar.label_fields)]
+    kept = [entry for entry in answered if _states_something(entry, pillar.label_fields | {_WHEN})]
     return kept, completion.usage
 
 
@@ -118,6 +120,22 @@ def answer_schema(entry: type[BaseModel]) -> type[BaseModel]:
         "LogBatch",
         __config__=ConfigDict(extra="forbid"),
         entries=(list[one], Field(description=_WORDS["LogBatch.entries"])),
+    )
+
+
+@lru_cache(maxsize=512)
+def said_entry(entry: type[BaseModel]) -> type[BaseModel]:
+    when: Any = (TimeHint | None, Field(default=None, description=_WORDS["SaidEntry.when"]))
+    return create_model(f"Said{entry.__name__}", __base__=entry, when=when)
+
+
+def _extracted(pillar: TrackedPillar, said: Mapping[str, object]) -> ExtractedEntry:
+    values = {name: value for name, value in said.items() if name != _WHEN}
+    when = said.get(_WHEN)
+    return ExtractedEntry(
+        values=values,
+        findings=tuple(pillar.review(values)),
+        stated_time=TimeHint.model_validate(when).stated() if when is not None else None,
     )
 
 

@@ -1,5 +1,6 @@
 import asyncio
 from collections.abc import Mapping
+from datetime import time
 
 import pytest
 from pydantic import BaseModel
@@ -17,6 +18,7 @@ from farkad_ai.pipeline.engine import TwoPassCaptureEngine
 from farkad_ai.pipeline.port import CaptureRequest, Logged
 from farkad_ai.routing.pass_one import Mention
 from farkad_ai.routing.port import NothingToLog, NothingToLogReason
+from farkad_ai.stated_time import PartOfDay, StatedTime, TimeHint
 from tests.support import HEADLINE, HEADLINE_LANGUAGES, AnswersByStep, Spec, Tracked, routing_answer
 
 pytestmark = pytest.mark.anyio
@@ -188,3 +190,44 @@ async def test_a_capture_naming_no_tracked_pillar_logs_nothing() -> None:
 
     assert isinstance(outcome, NothingToLog)
     assert outcome.reason is NothingToLogReason.no_enabled_pillar
+
+
+async def test_each_entry_keeps_the_time_said_about_it_alone() -> None:
+    said_at = [
+        {"pillar": "water", "item": "glass", "when": {"day_offset": 0, "clock": "10:00"}},
+        {"pillar": "water", "item": "glass", "when": {"day_offset": 0, "clock": "11:30"}},
+        {"pillar": "water", "item": "glass", "when": None},
+    ]
+    model = AnswersByStep(routing=heard(("water", "a glass")), extraction={"entries": said_at})
+
+    outcome = await captured(model, WATER)
+
+    assert isinstance(outcome, Logged)
+    assert [entry.stated_time for entry in outcome.extracted[0].entries] == [
+        StatedTime(day_offset=0, time_of_day=time(10, 0)),
+        StatedTime(day_offset=0, time_of_day=time(11, 30)),
+        None,
+    ]
+    assert all("when" not in entry.values for entry in outcome.extracted[0].entries)
+
+
+@pytest.mark.parametrize(
+    ("hint", "time_of_day"),
+    [
+        (TimeHint(day_offset=0, part_of_day=PartOfDay.afternoon), PartOfDay.afternoon),
+        (
+            TimeHint(day_offset=0, clock=time(18, 0), part_of_day=PartOfDay.evening),
+            time(18, 0),
+        ),
+        (TimeHint(day_offset=-1), None),
+    ],
+)
+def test_the_consumer_is_given_the_hour_said_else_the_part_of_the_day_said(
+    hint: TimeHint, time_of_day: time | PartOfDay | None
+) -> None:
+    assert hint.stated().time_of_day == time_of_day
+
+
+def test_a_stated_time_names_a_day_only_when_it_is_not_today() -> None:
+    assert not StatedTime(day_offset=0, time_of_day=time(15, 0)).names_a_day
+    assert StatedTime(day_offset=-1, time_of_day=time(15, 0)).names_a_day

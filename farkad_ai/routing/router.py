@@ -13,7 +13,6 @@ from farkad_ai.models.port import (
 )
 from farkad_ai.prompts import briefed, version_of
 from farkad_ai.routing.pass_one import (
-    Mention,
     PassOne,
     answer_schemas,
     routing_instructions,
@@ -24,7 +23,6 @@ from farkad_ai.routing.port import (
     PillarSpec,
     Routed,
     RoutingOutcome,
-    StatedTime,
 )
 
 
@@ -92,7 +90,6 @@ class Router:
                 pillar: tuple(mention.said for mention in known if mention.pillar == pillar)
                 for pillar in sorted(routes)
             },
-            occurred_at_hints={pillar: _first_stated(known, pillar) for pillar in sorted(routes)},
             usage=usage,
         )
 
@@ -108,8 +105,3 @@ def _nothing_to_log(
         reason=reason,
         usages=(usage,),
     )
-
-
-def _first_stated(mentions: list[Mention], pillar: str) -> StatedTime | None:
-    hints = (mention.occurred_at_hint for mention in mentions if mention.pillar == pillar)
-    return next((hint.stated() for hint in hints if hint is not None), None)

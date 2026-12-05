@@ -2,7 +2,6 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass
-from datetime import time
 from enum import StrEnum
 from typing import Protocol
 
@@ -15,24 +14,6 @@ class PillarSpec(Protocol):
 
     @property
     def intent(self) -> str: ...
-
-
-class PartOfDay(StrEnum):
-    morning = "morning"
-    midday = "midday"
-    afternoon = "afternoon"
-    evening = "evening"
-    night = "night"
-
-
-@dataclass(frozen=True, slots=True)
-class StatedTime:
-    day_offset: int
-    time_of_day: time | PartOfDay | None
-
-    @property
-    def names_a_day(self) -> bool:
-        return self.day_offset != 0
 
 
 class NothingToLogReason(StrEnum):
@@ -49,7 +30,6 @@ class Routed:
     routes: frozenset[str]
     untracked: frozenset[str]
     mentions: Mapping[str, tuple[str, ...]]
-    occurred_at_hints: Mapping[str, StatedTime | None]
     usage: Usage
 
 

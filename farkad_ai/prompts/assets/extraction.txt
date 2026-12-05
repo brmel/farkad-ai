@@ -18,6 +18,20 @@ Omitting is for what the user left unsaid, not for what they said without a numb
 A number said in words keeps its value in a dialect that shortens it: in Darija, ربعة is
 four and ربعين is forty, as أربعة and أربعين are.
 
+Each entry carries its own `when`, set only when the user said when *that* entry happened;
+leave it null otherwise, because guessing a time is worse than leaving it to the pillar's
+own rule. Split what they said into:
+
+- `day_offset`, counting days from today: 0 today, -1 yesterday, -7 this day last week.
+- `clock`, the local time as HH:MM, only from an hour the user said. A part of the day beside
+  it settles am or pm: "at six in the evening" is 18:00. An hour said alone is the one that
+  fits what was had: dinner at 8 is 20:00, breakfast at 8 is 08:00.
+- `part_of_day`, only when the user named a part of the day or a meal but no hour: the part
+  they named, or the one that meal is eaten in. Never turn it into a clock time.
+
+Never return a date, a month or a year, and never work out today's date; the offset and the
+clock are resolved against the user's own timezone afterwards.
+
 Worked examples:
 {examples}
 

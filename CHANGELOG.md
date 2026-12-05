@@ -5,6 +5,19 @@ format. Before 1.0 a minor version may break the interface; each break is marked
 
 ## [Unreleased]
 
+## [0.36.0] - 2026-12-05
+
+### Changed
+
+- **Breaking:** a stated time belongs to each extracted entry, not to a pillar: three glasses
+  said at 10, 10:30 and 11 are three times. `ExtractedEntry.stated_time` replaces
+  `PillarEntries.occurred_at_hint`, `Routed.occurred_at_hints` and `Mention.occurred_at_hint`;
+  `StatedTime`, `PartOfDay` and `TimeHint` move to `farkad_ai.stated_time`. `ask_for_entries`
+  takes the `entry_schema` it asks for.
+- Pass one treats a thing named alone as a log, and the extraction reads an hour said without
+  am or pm as the one that fits what was had.
+- `core_sheet` tells the model that what a person said outranks what they usually log.
+
 ### Fixed
 
 - `import farkad_ai` works without the `google` extra: the package root no longer exports
@@ -437,7 +450,8 @@ format. Before 1.0 a minor version may break the interface; each break is marked
 - Gemini on Vertex AI, Claude and OpenAI behind one interface; long-term memory; an offline eval
   on recorded answers; the `farkad-ai` command.
 
-[Unreleased]: https://github.com/brmel/farkad-ai/compare/v0.35.0...HEAD
+[Unreleased]: https://github.com/brmel/farkad-ai/compare/v0.36.0...HEAD
+[0.36.0]: https://github.com/brmel/farkad-ai/compare/v0.35.0...v0.36.0
 [0.35.0]: https://github.com/brmel/farkad-ai/compare/v0.34.0...v0.35.0
 [0.34.0]: https://github.com/brmel/farkad-ai/compare/v0.33.0...v0.34.0
 [0.33.0]: https://github.com/brmel/farkad-ai/compare/v0.32.0...v0.33.0

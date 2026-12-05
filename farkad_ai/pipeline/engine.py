@@ -82,13 +82,7 @@ def _logged(routed: Routed, attempts: Iterable[ExtractionResult | PillarRefused]
                 refused.append(attempt)
             case ExtractionResult(pillar=pillar, entries=entries, usage=usage):
                 usages.append(usage)
-                extracted.append(
-                    PillarEntries(
-                        pillar=pillar,
-                        entries=entries,
-                        occurred_at_hint=routed.occurred_at_hints[pillar],
-                    )
-                )
+                extracted.append(PillarEntries(pillar=pillar, entries=entries))
     return Logged(
         transcript=routed.transcript,
         language=routed.language,
