@@ -5,10 +5,6 @@ format. Before 1.0 a minor version may break the interface; each break is marked
 
 ## [Unreleased]
 
-### Removed
-
-- `CaptureScore.word_errors` and `RunScore.word_error_rate`: no report printed them.
-
 ## [0.36.2] - 2026-12-05
 
 ### Fixed

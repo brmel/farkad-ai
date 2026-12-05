@@ -1,6 +1,6 @@
 import pytest
 
-from farkad_ai.eval.scoring import RunScore, matches, score_capture
+from farkad_ai.eval.scoring import CaptureScore, RunScore, matches, score_capture
 from farkad_ai.models.port import PipelineStep
 from tests.support import a_usage
 
@@ -86,3 +86,24 @@ def test_a_run_reports_the_latency_percentiles_and_the_share_of_input_served_fro
     assert run.p50(lambda capture: capture.elapsed_seconds) == 10
     assert run.p95(lambda capture: capture.elapsed_seconds) == 19
     assert run.cached_input_share == 0.4
+
+
+def test_word_errors_are_counted_against_the_words_said_not_their_marks_or_case() -> None:
+    def heard(said: str, transcribed: str) -> CaptureScore:
+        return score_capture(
+            utterance=said,
+            heard=transcribed,
+            expected_routes=[],
+            expected={},
+            routed=[],
+            extracted={},
+            elapsed_ms=0,
+        )
+
+    exact = heard("J'ai bu un litre d'eau.", "j'ai bu un litre d'eau")
+    vowelled = heard("شربت كأس ماء", "شَرِبْتُ كأسَ ماءٍ")
+    one_wrong_one_missing = heard("I slept seven hours", "I slapped hours")
+    run = RunScore((exact, vowelled, one_wrong_one_missing))
+
+    assert (exact.word_errors, vowelled.word_errors, one_wrong_one_missing.word_errors) == (0, 0, 2)
+    assert run.word_error_rate == 2 / 14
