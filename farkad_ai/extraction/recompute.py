@@ -30,7 +30,7 @@ class EntryRecomputer:
         self._model = model
 
     async def recompute(
-        self, pillar: TrackedPillar, stated: Mapping[str, object]
+        self, pillar: TrackedPillar, stated: Mapping[str, object], *, said: str = ""
     ) -> _Recomputation:
         entries, usage = await ask_for_entries(
             self._model,
@@ -39,6 +39,7 @@ class EntryRecomputer:
             step=PipelineStep.recompute,
             tier=ModelTier.standard,
             entry_schema=pillar.entry_schema,
+            utterance=said,
             stated=json.dumps(dict(stated), ensure_ascii=False, sort_keys=True),
         )
         if not entries:
