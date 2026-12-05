@@ -5,6 +5,11 @@ format. Before 1.0 a minor version may break the interface; each break is marked
 
 ## [Unreleased]
 
+### Changed
+
+- The example topics' descriptions and guidance are read from `prompts/assets/topics/`, so every
+  word the model reads is a prompt file; the words themselves are unchanged.
+
 ## [0.37.0] - 2026-12-05
 
 ### Added

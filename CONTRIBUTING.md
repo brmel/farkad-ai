@@ -56,9 +56,10 @@ and the maintainer records them.
 
 ## Adding a topic or a prompt
 
-A topic is a copy of one of the seven in `farkad_ai/eval/pillars.py`, with its examples added to
-`farkad_ai/eval/datasets/example.json`, and its worked example in
-`farkad_ai/prompts/assets/examples/`; a prompt is a text file in `farkad_ai/prompts/assets/`, and
+A topic is a line in `farkad_ai/eval/pillars.py` naming its entry schema, the words the model
+reads about it in `farkad_ai/prompts/assets/topics/`, its worked example in
+`farkad_ai/prompts/assets/examples/`, and its examples added to
+`farkad_ai/eval/datasets/example.json`; a prompt is a text file in `farkad_ai/prompts/assets/`, and
 the words an answer's schema says about each field are in `farkad_ai/prompts/assets/schemas/`.
 All need new recordings.
 

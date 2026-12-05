@@ -1,0 +1,5 @@
+{
+  "intent": "water, tea, black coffee and other drinks without energy",
+  "title": "drink",
+  "guidance": "A glass is 250 ml and a cup 200 ml unless the user said otherwise. A container word in any language is the container it names."
+}

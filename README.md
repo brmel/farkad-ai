@@ -88,7 +88,7 @@ one out does not parse.
 | `extraction/` | per-topic extraction, each entry with the time stated for it, and its escalation; recompute after an edit |
 | `memory/` | the types of lasting facts and habit baselines, the model call that reads facts from a sentence, and the briefing both passes receive; the rules for keeping them are the caller's |
 | `models/` | `Model` port; `vertex.py` (Gemini), `recorded.py` (replay and record), `recording.py` (the recorded format) |
-| `prompts/` | every word the model reads: the prompt texts, what each answer's schema says about its fields, and each example topic's worked example, versioned by hash |
+| `prompts/` | every word the model reads: the prompt texts, what each answer's schema says about its fields, and each example topic's description and worked example, versioned by hash |
 | `eval/` | the gold datasets, scoring, the recordings they replay and `providers.py` (`ProviderName`, one `match`) |
 
 A new vendor is one file implementing `Model` and one case in `ProviderName`'s `match`;

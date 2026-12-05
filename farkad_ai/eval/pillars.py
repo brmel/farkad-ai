@@ -7,7 +7,7 @@ from enum import StrEnum
 from pydantic import BaseModel, ConfigDict, Field
 
 from farkad_ai.extraction.port import Finding
-from farkad_ai.prompts import worked_example
+from farkad_ai.prompts import topic_words, worked_example
 
 
 class Drink(StrEnum):
@@ -102,62 +102,24 @@ class ExamplePillar:
         return ()
 
 
+def _example(pillar: str, entry_schema: type[BaseModel]) -> ExamplePillar:
+    words = topic_words(pillar)
+    return ExamplePillar(
+        pillar,
+        words["intent"],
+        words["title"],
+        words["guidance"],
+        worked_example(pillar),
+        entry_schema,
+    )
+
+
 EXAMPLE_PILLARS: tuple[ExamplePillar, ...] = (
-    ExamplePillar(
-        "food",
-        "meals, snacks, drinks that carry energy, and protein shakes",
-        "food",
-        "One entry per thing eaten.",
-        worked_example("food"),
-        FoodEntry,
-    ),
-    ExamplePillar(
-        "water",
-        "water, tea, black coffee and other drinks without energy",
-        "drink",
-        "A glass is 250 ml and a cup 200 ml unless the user said otherwise. A container word "
-        "in any language is the container it names.",
-        worked_example("water"),
-        WaterEntry,
-    ),
-    ExamplePillar(
-        "exercise",
-        "workouts, sport, movement",
-        "exercise",
-        "Distances in metres, durations in minutes.",
-        worked_example("exercise"),
-        ExerciseEntry,
-    ),
-    ExamplePillar(
-        "sleep",
-        "nights, naps and sleep quality",
-        "sleep",
-        "A night is the main sleep; anything shorter during the day is a nap.",
-        worked_example("sleep"),
-        SleepEntry,
-    ),
-    ExamplePillar(
-        "supplements",
-        "vitamins, minerals, creatine and the rest",
-        "supplement",
-        "One entry per product taken.",
-        worked_example("supplements"),
-        SupplementEntry,
-    ),
-    ExamplePillar(
-        "drugs",
-        "medications and pharmaceuticals",
-        "medication",
-        "One entry per medication taken.",
-        worked_example("drugs"),
-        DrugEntry,
-    ),
-    ExamplePillar(
-        "recovery",
-        "sauna, cold plunge, breathwork and other deliberate recovery",
-        "recovery session",
-        "Durations in minutes.",
-        worked_example("recovery"),
-        RecoveryEntry,
-    ),
+    _example("food", FoodEntry),
+    _example("water", WaterEntry),
+    _example("exercise", ExerciseEntry),
+    _example("sleep", SleepEntry),
+    _example("supplements", SupplementEntry),
+    _example("drugs", DrugEntry),
+    _example("recovery", RecoveryEntry),
 )
