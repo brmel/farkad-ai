@@ -70,7 +70,7 @@ async def test_a_case_that_asks_with_a_clip_is_scored_on_the_words_heard_from_it
 
     (routing, _tier), _extraction = model.asked
     assert routing.media == (MediaBlob(MediaType.audio_aac, b"clip"),)
-    assert (scored.score.heard, scored.score.word_errors) == ("a gas", 1)
+    assert scored.score.heard == "a gas"
 
 
 async def test_the_consumers_routing_rules_reach_the_routing_call() -> None:

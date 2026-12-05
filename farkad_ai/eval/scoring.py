@@ -6,7 +6,6 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from types import MappingProxyType
 
-from farkad_ai.eval.words import word_errors, words
 from farkad_ai.models.port import Usage
 
 _NUMERIC_TOLERANCE = 0.01
@@ -71,14 +70,6 @@ class CaptureScore:
     @property
     def validators_agree(self) -> bool:
         return self.flagged == self.expected_flags
-
-    @property
-    def reference_words(self) -> int:
-        return len(words(self.utterance))
-
-    @property
-    def word_errors(self) -> int:
-        return word_errors(self.utterance, self.heard)
 
 
 def matches(expected: object, found: object) -> bool:
@@ -162,13 +153,6 @@ class RunScore:
     def field_accuracy(self) -> float:
         scored = [score for capture in self.captures for score in capture.fields]
         return _share(sum(1 for score in scored if score.is_match), len(scored))
-
-    @property
-    def word_error_rate(self) -> float:
-        return _share(
-            sum(capture.word_errors for capture in self.captures),
-            sum(capture.reference_words for capture in self.captures),
-        )
 
     @property
     def validator_agreement(self) -> float:
