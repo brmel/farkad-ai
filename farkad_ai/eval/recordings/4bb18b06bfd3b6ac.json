@@ -18,6 +18,6 @@
     "input_tokens": 1119,
     "cached_input_tokens": 0,
     "output_tokens": 37,
-    "latency_ms": 805
+    "latency_ms": 866
   }
 }

@@ -28,6 +28,7 @@ from farkad_ai.models.port import (
 )
 
 _PLACEHOLDER_INPUT = "Input."
+MAX_OUTPUT_TOKENS = 4096
 
 # Gemini's thinking budget in tokens: https://ai.google.dev/gemini-api/docs/thinking
 _THINKING_BUDGET: Mapping[Reasoning, int] = {
@@ -117,6 +118,7 @@ def _asking(
         response_mime_type="application/json",
         response_schema=schema,
         thinking_config=types.ThinkingConfig(thinking_budget=_THINKING_BUDGET[choice.reasoning]),
+        max_output_tokens=MAX_OUTPUT_TOKENS,
     )
 
 

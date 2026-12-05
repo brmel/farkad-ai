@@ -8,7 +8,7 @@
       {
         "category": "coffee",
         "count": 1.0,
-        "volume_ml": null,
+        "volume_ml": 200.0,
         "when": {
           "day_offset": 0,
           "clock": null,
@@ -21,7 +21,7 @@
     "model": "gemini-3.5-flash-lite",
     "input_tokens": 1126,
     "cached_input_tokens": 0,
-    "output_tokens": 65,
-    "latency_ms": 781
+    "output_tokens": 48,
+    "latency_ms": 825
   }
 }

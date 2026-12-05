@@ -23,7 +23,7 @@ from farkad_ai.models.port import (
     Usage,
     fixed,
 )
-from farkad_ai.models.vertex import Retries, VertexModel
+from farkad_ai.models.vertex import MAX_OUTPUT_TOKENS, Retries, VertexModel
 
 ATTEMPTS = 3
 CHOSEN = "gemini-chosen"
@@ -89,6 +89,22 @@ async def test_the_tokens_served_from_the_cache_are_reported() -> None:
     usage = await vertex_usage(counted(prompt=9_000, candidates=800, cached=7_000))
 
     assert usage.cached_input_tokens == 7_000
+
+
+@pytest.mark.anyio
+async def test_an_answer_that_runs_on_is_cut_short_and_refused_as_unparsed() -> None:
+    client = Mock()
+    client.aio.models.generate_content = AsyncMock(
+        return_value=Mock(parsed=None, usage_metadata=None)
+    )
+    asked = Prompt(step=PipelineStep.routing, instructions="Route", instructions_version="v1")
+
+    with pytest.raises(ModelUnavailableError) as refused:
+        await VertexModel(client).complete(asked, schema=Said, tier=ModelTier.fast)
+
+    config = client.aio.models.generate_content.await_args.kwargs["config"]
+    assert config.max_output_tokens == MAX_OUTPUT_TOKENS
+    assert refused.value.because is Unavailability.output_did_not_parse
 
 
 class Vertex:

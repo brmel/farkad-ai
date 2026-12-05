@@ -104,11 +104,11 @@ Sixteen examples, three per language and a fourth in Darija, recorded on
 
 | Language | Routing | Fields | Validators | Tokens (in / out) |
 | --- | --: | --: | --: | --: |
-| English | 100% | 100% | 100% | 3,563 / 215 |
-| French | 100% | 100% | 100% | 3,213 / 184 |
-| Arabic | 100% | 100% | 100% | 2,208 / 187 |
-| Spanish | 100% | 100% | 100% | 2,845 / 170 |
-| Code-switched | 100% | 100% | 100% | 3,626 / 294 |
+| English | 100% | 100% | 100% | 3,592 / 239 |
+| French | 100% | 100% | 100% | 3,242 / 208 |
+| Arabic | 100% | 100% | 100% | 2,236 / 140 |
+| Spanish | 100% | 100% | 100% | 2,874 / 184 |
+| Code-switched | 100% | 100% | 100% | 3,656 / 266 |
 
 Every headline came back in its language's own script, at 5 words on average in English, 6 in
 French and Spanish, and 5 in Arabic. Writing headlines in four languages added 310 input and 76
