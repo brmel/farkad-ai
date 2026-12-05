@@ -39,6 +39,11 @@ def schema_words(answer: str) -> Mapping[str, str]:
     return MappingProxyType(json.loads(text))
 
 
+def topic_words(pillar: str) -> Mapping[str, str]:
+    text = _ASSETS.joinpath("topics", f"{pillar}.json").read_text(encoding="utf-8")
+    return MappingProxyType(json.loads(text))
+
+
 def worked_example(pillar: str) -> str:
     return _ASSETS.joinpath("examples", f"{pillar}{_SUFFIX}").read_text(encoding="utf-8").strip()
 
