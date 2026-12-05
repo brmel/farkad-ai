@@ -43,8 +43,8 @@ class TimeHint(BaseModel):
         """Gemini answers "at eleven" with `23:00:00Z`, and the Z is formatting, not a zone."""
         return clock.replace(tzinfo=None) if clock else clock
 
-    def stated(self) -> StatedTime:
-        return StatedTime(
-            day_offset=self.day_offset,
-            time_of_day=self.clock if self.clock is not None else self.part_of_day,
-        )
+    def stated(self) -> StatedTime | None:
+        time_of_day = self.clock if self.clock is not None else self.part_of_day
+        if self.day_offset == 0 and time_of_day is None:
+            return None
+        return StatedTime(day_offset=self.day_offset, time_of_day=time_of_day)
