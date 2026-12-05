@@ -225,7 +225,12 @@ async def test_each_entry_keeps_the_time_said_about_it_alone() -> None:
 def test_the_consumer_is_given_the_hour_said_else_the_part_of_the_day_said(
     hint: TimeHint, time_of_day: time | PartOfDay | None
 ) -> None:
-    assert hint.stated().time_of_day == time_of_day
+    stated = hint.stated()
+    assert stated is not None and stated.time_of_day == time_of_day
+
+
+def test_today_with_no_hour_states_no_time() -> None:
+    assert TimeHint(day_offset=0).stated() is None
 
 
 def test_a_stated_time_names_a_day_only_when_it_is_not_today() -> None:

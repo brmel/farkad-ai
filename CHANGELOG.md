@@ -5,6 +5,13 @@ format. Before 1.0 a minor version may break the interface; each break is marked
 
 ## [Unreleased]
 
+## [0.36.2] - 2026-12-05
+
+### Fixed
+
+- An entry whose `when` names today and no hour states no time: `TimeHint.stated()` returns
+  `None`, so the pillar's own rule places it.
+
 ## [0.36.1] - 2026-12-05
 
 ### Fixed
@@ -459,7 +466,8 @@ format. Before 1.0 a minor version may break the interface; each break is marked
 - Gemini on Vertex AI, Claude and OpenAI behind one interface; long-term memory; an offline eval
   on recorded answers; the `farkad-ai` command.
 
-[Unreleased]: https://github.com/brmel/farkad-ai/compare/v0.36.1...HEAD
+[Unreleased]: https://github.com/brmel/farkad-ai/compare/v0.36.2...HEAD
+[0.36.2]: https://github.com/brmel/farkad-ai/compare/v0.36.1...v0.36.2
 [0.36.1]: https://github.com/brmel/farkad-ai/compare/v0.36.0...v0.36.1
 [0.36.0]: https://github.com/brmel/farkad-ai/compare/v0.35.0...v0.36.0
 [0.35.0]: https://github.com/brmel/farkad-ai/compare/v0.34.0...v0.35.0
