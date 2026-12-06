@@ -62,23 +62,20 @@ def _print_routing(model: Model, text: str) -> int:
             "Only the gold set's sentences are recorded: route another with --provider vertex\n"
         )
         return 1
+    heard = {
+        "transcript": outcome.heard.transcript,
+        "language": outcome.heard.language,
+        "headline": dict(outcome.heard.headline),
+    }
     match outcome:
         case Routed():
             answer = {
                 "applicable": True,
-                "transcript": outcome.transcript,
-                "language": outcome.language,
-                "headline": dict(outcome.headline),
+                **heard,
                 "pillars": sorted(outcome.routes),
                 "mentions": {pillar: list(said) for pillar, said in outcome.mentions.items()},
             }
         case NothingToLog():
-            answer = {
-                "applicable": False,
-                "transcript": outcome.transcript,
-                "language": outcome.language,
-                "headline": dict(outcome.headline),
-                "reason": outcome.reason.value,
-            }
+            answer = {"applicable": False, **heard, "reason": outcome.reason.value}
     sys.stdout.write(f"{json.dumps(answer, indent=2)}\n")
     return 0

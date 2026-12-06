@@ -6,7 +6,7 @@ from typing import Any
 from pydantic import BaseModel, ConfigDict, Field, create_model
 
 from farkad_ai.prompts import prompt, schema_words
-from farkad_ai.routing.port import PillarSpec
+from farkad_ai.routing.port import Heard, PillarSpec
 
 _WORDS = schema_words("pass_one")
 INSTRUCTIONS = prompt("pass_one")
@@ -34,9 +34,6 @@ def _listed(lines: Iterable[str]) -> str:
 class Headline(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    def in_each_language(self) -> dict[str, str]:
-        return self.model_dump()
-
 
 class Mention(BaseModel):
     __doc__ = _WORDS["Mention"]
@@ -56,7 +53,15 @@ class PassOne(BaseModel):
     mentions: list[Mention] = Field(default_factory=list, description=_WORDS["PassOne.mentions"])
     headline: Headline
 
-    def transcript_of(self, typed: str) -> str:
+    def heard(self, typed: str) -> Heard:
+        return Heard(
+            transcript=self._transcript_of(typed),
+            language=self.language,
+            states_a_lasting_fact=self.states_a_lasting_fact,
+            headline=self.headline.model_dump(),
+        )
+
+    def _transcript_of(self, typed: str) -> str:
         return typed
 
 
@@ -67,7 +72,7 @@ class _Transcript(BaseModel):
 class TranscribedPassOne(PassOne, _Transcript):
     __doc__ = _WORDS["TranscribedPassOne"]
 
-    def transcript_of(self, typed: str) -> str:
+    def _transcript_of(self, typed: str) -> str:
         return self.transcript
 
 

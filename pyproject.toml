@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "farkad-ai"
-version = "0.37.0"
+version = "0.38.0"
 description = "Turns a sentence, a recording or a photo about your day into structured health entries"
 readme = "README.md"
 requires-python = ">=3.13"
@@ -53,7 +53,7 @@ dev = [
 Homepage = "https://farkad.web.app"
 Repository = "https://github.com/brmel/farkad-ai"
 Issues = "https://github.com/brmel/farkad-ai/issues"
-Changelog = "https://github.com/brmel/farkad-ai/blob/main/CHANGELOG.md"
+Changelog = "https://github.com/brmel/farkad-ai/releases"
 
 [project.scripts]
 farkad-ai = "farkad_ai.cli:main"

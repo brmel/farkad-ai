@@ -5,7 +5,7 @@
 
 The AI engine behind [Farkad](https://farkad.web.app). You say what you ate and did, in your own
 words and languages, and it becomes structured health entries. It is developed in the open, and
-is pre-1.0: a minor version may break the API, as the [changelog](CHANGELOG.md) marks.
+is pre-1.0: a minor version may break the API, as its [release notes](https://github.com/brmel/farkad-ai/releases) mark.
 
 <p align="center">
   <picture>
@@ -74,12 +74,10 @@ vendor sits behind the `Model` port and the pipeline behind `CaptureEngine`, so 
 be replaced without touching the other. Topics are supplied by the caller as `TrackedPillar`s:
 `eval/pillars.py` has seven examples.
 
-Both results also carry a `headline`: the capture as a short title, "2 eggs, glass of water,
-20 min walk", written once in each language the caller names in `headline_languages`. An app
-shows it in the reader's language instead of the words as they were said, whatever language
-they were said in. The route call writes it as the last field of its answer, so no extra call
-is made; each language is a required field of that answer's schema, so an answer that leaves
-one out does not parse.
+Both results also carry what the route call `heard`: the transcript, the language and a
+`headline`, the capture as a short title ("2 eggs, glass of water, 20 min walk") in each
+language the caller names in `headline_languages`. Each language is a required field of the
+route call's answer, so no extra call is made and an answer that leaves one out does not parse.
 
 | Folder | Holds |
 | --- | --- |
@@ -110,11 +108,6 @@ Sixteen examples, three per language and a fourth in Darija, recorded on
 | Spanish | 100% | 100% | 100% | 2,874 / 184 |
 | Code-switched | 100% | 100% | 100% | 3,656 / 266 |
 
-Every headline came back in its language's own script, at 5 words on average in English, 6 in
-French and Spanish, and 5 in Arabic. Writing headlines in four languages added 310 input and 76
-output tokens to the route call, and its median time went from 1.02 s to 1.16 s, over the same
-15 sentences on the same day.
-
 Too small to be a benchmark: it catches a regression in a prompt or a schema.
 
 ## What it uses
@@ -137,5 +130,5 @@ fits in the prompt; fine-tuning, because prompts and the gold set iterate faster
 [agents](https://www.anthropic.com/research/building-effective-agents), because a fixed pipeline
 is cheaper and reproducible.
 
-[Contributing](CONTRIBUTING.md): adding a topic, a model provider or a prompt · [Changelog](CHANGELOG.md) ·
-[Security](SECURITY.md) · [Apache 2.0](LICENSE)
+[Contributing](CONTRIBUTING.md): adding a topic, a model provider or a prompt ·
+[Releases](https://github.com/brmel/farkad-ai/releases) · [Security](SECURITY.md) · [Apache 2.0](LICENSE)

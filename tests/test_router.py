@@ -90,7 +90,7 @@ async def test_a_lasting_fact_is_reported_whether_or_not_anything_is_logged(
 ) -> None:
     outcome = await routed(answer, frozenset({"water"}))
 
-    assert outcome.states_a_lasting_fact
+    assert outcome.heard.states_a_lasting_fact
 
 
 class TestTheHeadlineIsWrittenInEveryLanguageAsked:
@@ -100,7 +100,7 @@ class TestTheHeadlineIsWrittenInEveryLanguageAsked:
             heard("water", is_health_related=is_health_related), frozenset({"water"})
         )
 
-        assert outcome.headline == HEADLINE
+        assert outcome.heard.headline == HEADLINE
 
     async def test_an_answer_missing_a_language_is_refused(self) -> None:
         answer = heard("water") | {"headline": {"en": "Two glasses of water"}}
@@ -147,7 +147,7 @@ class TestOnlyWhatIsHeardIsTranscribed:
 
         outcome = await router(model).route(frozenset({"water"}), text="two glasses")
 
-        assert outcome.transcript == "two glasses"
+        assert outcome.heard.transcript == "two glasses"
         assert "transcript" not in model.schemas[0].model_json_schema()["properties"]
         assert model.asked[0].instructions == routing_instructions(CATALOGUE)
 
@@ -156,5 +156,5 @@ class TestOnlyWhatIsHeardIsTranscribed:
 
         outcome = await router(model).route(frozenset({"water"}), media=CLIP)
 
-        assert outcome.transcript == SAID
+        assert outcome.heard.transcript == SAID
         assert model.asked[0].instructions == routing_instructions(CATALOGUE, transcribing=True)

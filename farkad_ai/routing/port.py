@@ -22,11 +22,16 @@ class NothingToLogReason(StrEnum):
 
 
 @dataclass(frozen=True, slots=True)
-class Routed:
+class Heard:
     transcript: str
     language: str
     states_a_lasting_fact: bool
     headline: Mapping[str, str]
+
+
+@dataclass(frozen=True, slots=True)
+class Routed:
+    heard: Heard
     routes: frozenset[str]
     untracked: frozenset[str]
     mentions: Mapping[str, tuple[str, ...]]
@@ -35,10 +40,7 @@ class Routed:
 
 @dataclass(frozen=True, slots=True)
 class NothingToLog:
-    transcript: str
-    language: str
-    states_a_lasting_fact: bool
-    headline: Mapping[str, str]
+    heard: Heard
     reason: NothingToLogReason
     usages: tuple[Usage, ...]
 
