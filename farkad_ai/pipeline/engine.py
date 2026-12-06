@@ -59,7 +59,7 @@ class TwoPassCaptureEngine(CaptureEngine):
         contexts = [
             ExtractionContext(
                 pillar=tracked[pillar],
-                transcript=routed.transcript,
+                transcript=routed.heard.transcript,
                 mentions=said,
                 media=request.media,
                 briefing=request.briefing,
@@ -84,10 +84,7 @@ def _logged(routed: Routed, attempts: Iterable[ExtractionResult | PillarRefused]
                 usages.append(usage)
                 extracted.append(PillarEntries(pillar=pillar, entries=entries))
     return Logged(
-        transcript=routed.transcript,
-        language=routed.language,
-        states_a_lasting_fact=routed.states_a_lasting_fact,
-        headline=routed.headline,
+        heard=routed.heard,
         routes=routed.routes,
         untracked=routed.untracked,
         extracted=tuple(extracted),

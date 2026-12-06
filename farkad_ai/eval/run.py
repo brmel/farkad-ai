@@ -80,8 +80,8 @@ async def _scored(
             routes, extracted = frozenset(), ()
     return scored(
         elapsed_ms=elapsed_ms,
-        heard=outcome.transcript,
-        headline=outcome.headline,
+        heard=outcome.heard.transcript,
+        headline=outcome.heard.headline,
         routed=sorted(routes),
         extracted={each.pillar: [entry.values for entry in each.entries] for each in extracted},
         usages=outcome.usages,

@@ -1,12 +1,11 @@
 from __future__ import annotations
 
-from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Protocol
 
 from farkad_ai.extraction.port import ExtractedEntry, TrackedPillar
 from farkad_ai.models.port import MediaBlob, Unavailability, Usage
-from farkad_ai.routing.port import NothingToLog
+from farkad_ai.routing.port import Heard, NothingToLog
 
 
 @dataclass(frozen=True, slots=True)
@@ -31,10 +30,7 @@ class PillarRefused:
 
 @dataclass(frozen=True, slots=True)
 class Logged:
-    transcript: str
-    language: str
-    states_a_lasting_fact: bool
-    headline: Mapping[str, str]
+    heard: Heard
     routes: frozenset[str]
     untracked: frozenset[str]
     extracted: tuple[PillarEntries, ...]

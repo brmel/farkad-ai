@@ -9,7 +9,6 @@ from farkad_ai.models.port import (
     ModelTier,
     PipelineStep,
     Prompt,
-    Usage,
 )
 from farkad_ai.prompts import briefed, version_of
 from farkad_ai.routing.pass_one import (
@@ -64,44 +63,24 @@ class Router:
         completion: Completion[PassOne] = await self._model.complete(
             prompt, schema=schema, tier=ModelTier.fast
         )
-        heard = completion.value
-        return self._decide(heard, heard.transcript_of(text), tracked, completion.usage)
+        answer = completion.value
+        heard = answer.heard(text)
+        if not answer.is_health_related:
+            return NothingToLog(heard, NothingToLogReason.not_a_health_log, (completion.usage,))
 
-    def _decide(
-        self, heard: PassOne, transcript: str, tracked: frozenset[str], usage: Usage
-    ) -> RoutingOutcome:
-        if not heard.is_health_related:
-            return _nothing_to_log(heard, transcript, NothingToLogReason.not_a_health_log, usage)
-
-        known = [mention for mention in heard.mentions if mention.pillar in self._known]
+        known = [mention for mention in answer.mentions if mention.pillar in self._known]
         named = frozenset(mention.pillar for mention in known)
         routes = named & tracked
         if not routes:
-            return _nothing_to_log(heard, transcript, NothingToLogReason.no_enabled_pillar, usage)
+            return NothingToLog(heard, NothingToLogReason.no_enabled_pillar, (completion.usage,))
 
         return Routed(
-            transcript=transcript,
-            language=heard.language,
-            states_a_lasting_fact=heard.states_a_lasting_fact,
-            headline=heard.headline.in_each_language(),
+            heard=heard,
             routes=routes,
             untracked=named - routes,
             mentions={
                 pillar: tuple(mention.said for mention in known if mention.pillar == pillar)
                 for pillar in sorted(routes)
             },
-            usage=usage,
+            usage=completion.usage,
         )
-
-
-def _nothing_to_log(
-    heard: PassOne, transcript: str, reason: NothingToLogReason, usage: Usage
-) -> NothingToLog:
-    return NothingToLog(
-        transcript=transcript,
-        language=heard.language,
-        states_a_lasting_fact=heard.states_a_lasting_fact,
-        headline=heard.headline.in_each_language(),
-        reason=reason,
-        usages=(usage,),
-    )

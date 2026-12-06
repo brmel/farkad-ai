@@ -96,7 +96,7 @@ async def test_each_tracked_pillar_named_comes_back_with_its_entries() -> None:
         {"pillar": "water", "item": "glass"}
     ]
     assert outcome.refused == ()
-    assert outcome.headline == HEADLINE
+    assert outcome.heard.headline == HEADLINE
     assert [usage.step for usage in outcome.usages] == ["routing", "extraction"]
 
 
@@ -118,7 +118,7 @@ async def test_a_lasting_fact_stated_beside_a_log_is_reported_with_it() -> None:
 
     outcome = await captured(model, WATER)
 
-    assert isinstance(outcome, Logged) and outcome.states_a_lasting_fact
+    assert isinstance(outcome, Logged) and outcome.heard.states_a_lasting_fact
 
 
 async def test_the_specialist_is_asked_only_what_its_pillar_records() -> None:
