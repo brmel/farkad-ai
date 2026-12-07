@@ -36,7 +36,7 @@ body:
       options:
         - farkad.web.app
         - The Farkad app
-        - This package (farkad-ai route or code)
+        - This package (farkad-ai capture or code)
     validations:
       required: true
   - type: input

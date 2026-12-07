@@ -47,8 +47,8 @@ Three commands, from cheapest to most real:
 | `farkad-ai eval` | the 16-sentence gold set through the whole pipeline; exits 1 and prints each `Miss:` | free, offline |
 | `farkad-ai eval --language fr --provider vertex` | one language's cases on the live model | a few calls |
 
-A change to a prompt, a schema or a topic leaves sentences with no recording: re-record with
-`pytest tests/test_gold.py --live vertex`, then `farkad-ai eval` must still exit 0.
+A change to a prompt, a schema or a topic needs new recordings, as
+[CONTRIBUTING](CONTRIBUTING.md#recordings) says.
 
 ## Status
 

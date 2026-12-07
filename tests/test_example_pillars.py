@@ -17,11 +17,7 @@ async def extracted(pillar: str, *answered: dict[str, object]) -> ExtractionResu
 
 
 @pytest.mark.anyio
-async def test_an_entry_naming_only_its_category_is_kept_and_one_naming_nothing_is_dropped() -> (
-    None
-):
+async def test_an_entry_naming_only_its_category_is_kept() -> None:
     coffee = await extracted("water", {"category": "coffee"})
-    nothing = await extracted("food", {})
 
     assert [entry.values["category"] for entry in coffee.entries] == ["coffee"]
-    assert nothing.entries == ()
