@@ -75,9 +75,8 @@ be replaced without touching the other. Topics are supplied by the caller as `Tr
 `eval/pillars.py` has seven examples.
 
 Both results also carry what the route call `heard`: the transcript, the language and a
-`headline`, the capture as a short title ("2 eggs, glass of water, 20 min walk") in each
-language the caller names in `headline_languages`. Each language is a required field of the
-route call's answer, so no extra call is made and an answer that leaves one out does not parse.
+`headline`, a short title of the capture in each language the caller names in
+`headline_languages`.
 
 | Folder | Holds |
 | --- | --- |
@@ -90,10 +89,7 @@ route call's answer, so no extra call is made and an answer that leaves one out 
 | `eval/` | the gold datasets, scoring, the recordings they replay and `providers.py` (`ProviderName`, one `match`) |
 
 A new vendor is one file implementing `Model` and one case in `ProviderName`'s `match`;
-`tests/test_adapter_contract.py` holds what every adapter must pass. Three seams are left
-unbuilt on purpose: tools (a typed `Tool` with a pydantic input model, which maps onto MCP's
-`inputSchema`, built with the first real tool), a memory store port (when the engine writes
-memory itself, not before) and an agent loop (when a step must choose its tools).
+`tests/test_adapter_contract.py` holds what every adapter must pass.
 
 ## How well it works
 
