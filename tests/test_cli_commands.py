@@ -6,13 +6,13 @@ from unittest.mock import patch
 import pytest
 
 from farkad_ai.cli import main
-from farkad_ai.eval.example import Language
+from farkad_ai.eval.example import Language, gold_cases
 
 
-def run(command: str) -> tuple[int, str]:
+def run(*command: str) -> tuple[int, str]:
     stdout = StringIO()
     with patch("sys.stdout", stdout):
-        code = main([command])
+        code = main(list(command))
     return code, stdout.getvalue()
 
 
@@ -27,17 +27,36 @@ def test_the_example_eval_replays_each_language_the_same_way_every_time() -> Non
         assert f"| {language} | {count} |" in table
 
 
+def test_eval_on_one_language_scores_only_its_cases() -> None:
+    code, table = run("eval", "--language", "fr")
+
+    assert code == 0
+    assert "| fr | 3 |" in table
+    assert "| en | 3 |" not in table
+
+
+def test_eval_exits_1_and_names_the_field_when_a_case_misses() -> None:
+    water = next(case for case in gold_cases() if case.routes == ("water",))
+    wrong = water.model_copy(update={"expected": {"water": ({"volume_ml": 499.0},)}})
+
+    with patch("farkad_ai.cli.gold_cases", return_value=[wrong]):
+        code, table = run("eval")
+
+    assert code == 1
+    assert "water.volume_ml wanted 499.0, got 500.0" in table
+
+
 @pytest.mark.parametrize(
     ("text", "code", "said"),
     [
-        ("I drank 500 ml of water", 0, '"water"'),
+        ("I drank 500 ml of water", 0, '"volume_ml": 500.0'),
         ("a sentence nobody recorded", 1, "--provider"),
     ],
 )
-def test_route_replays_the_gold_set_and_names_the_flag_for_any_other_sentence(
+def test_capture_replays_the_gold_set_and_names_the_flag_for_any_other_sentence(
     text: str, code: int, said: str, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    assert main(["route", "--text", text]) == code
+    assert main(["capture", "--text", text]) == code
     assert said in "".join(capsys.readouterr())
 
 

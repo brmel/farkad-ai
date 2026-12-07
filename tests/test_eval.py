@@ -2,7 +2,7 @@ import anyio
 import pytest
 from pydantic import BaseModel
 
-from farkad_ai.eval.example import evaluate_examples, report
+from farkad_ai.eval.example import evaluate_cases, gold_cases, report
 from farkad_ai.eval.run import GoldCase, Scored, evaluate
 from farkad_ai.extraction.port import Finding, TrackedPillar
 from farkad_ai.models.port import (
@@ -139,7 +139,7 @@ NOT_A_LOG = routing_answer(is_health_related=False) | {
 async def test_the_example_eval_reports_tokens_for_a_model_of_any_provider() -> None:
     model = AnswersByStep(routing=NOT_A_LOG)
 
-    table = report(await evaluate_examples(model))
+    table = report(await evaluate_cases(model, gold_cases()))
 
     assert "| all | 16 | 6% | 0% | 100% | 10 / 5 | 10 / 5 |" in table
     assert "Model: gemini-2.5-flash-lite" in table
@@ -149,7 +149,7 @@ async def test_the_example_eval_reports_tokens_for_a_model_of_any_provider() -> 
 async def test_the_example_report_counts_each_languages_headline_words_and_its_script() -> None:
     model = AnswersByStep(routing=NOT_A_LOG)
 
-    table = report(await evaluate_examples(model))
+    table = report(await evaluate_cases(model, gold_cases()))
 
     assert "| fr | 3.0 | 3 | 100% |" in table
     assert "| ar | 2.0 | 2 | 100% |" in table
@@ -159,6 +159,6 @@ async def test_the_example_report_counts_each_languages_headline_words_and_its_s
 async def test_the_example_report_counts_the_answers_that_did_not_parse_per_model() -> None:
     model = AnswersByStep(routing=Unavailability.output_did_not_parse)
 
-    table = report(await evaluate_examples(model))
+    table = report(await evaluate_cases(model, gold_cases()))
 
     assert "Unparsed: model-fast x16" in table

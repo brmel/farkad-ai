@@ -5,15 +5,21 @@ import asyncio
 import json
 import sys
 
-from farkad_ai.eval.example import HEADLINE_LANGUAGES, evaluate_examples, report
+from farkad_ai.eval.example import (
+    HEADLINE_LANGUAGES,
+    Language,
+    evaluate_cases,
+    gold_cases,
+    misses,
+    report,
+)
 from farkad_ai.eval.pillars import EXAMPLE_PILLARS
 from farkad_ai.eval.providers import ProviderName, connect
 from farkad_ai.models.port import MissingCredentialsError, Model
 from farkad_ai.models.recorded import NoRecordedResponseError
-from farkad_ai.routing.port import NothingToLog, Routed
-from farkad_ai.routing.router import Router
-
-_CLI_PILLARS = frozenset(pillar.pillar for pillar in EXAMPLE_PILLARS)
+from farkad_ai.pipeline.engine import TwoPassCaptureEngine
+from farkad_ai.pipeline.port import CaptureRequest, Logged
+from farkad_ai.routing.port import NothingToLog
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -23,22 +29,25 @@ def main(argv: list[str] | None = None) -> int:
     except (MissingCredentialsError, ImportError) as error:
         sys.stderr.write(f"The model could not be connected: {error}\n")
         return 1
-    if args.command == "route":
-        return _print_routing(model, args.text)
-    sys.stdout.write(report(asyncio.run(evaluate_examples(model))))
-    return 0
+    if args.command == "capture":
+        return _print_capture(model, args.text)
+    return _score(model, args.language)
 
 
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="farkad-ai", description="The AI engine behind Farkad")
     commands = parser.add_subparsers(dest="command", required=True)
 
-    route = commands.add_parser("route", help="Name the topics one sentence mentions")
-    route.add_argument("--text", required=True, help="The sentence to route")
-    _add_provider(route)
+    capture = commands.add_parser("capture", help="Turn one sentence into entries")
+    capture.add_argument("--text", required=True, help="The sentence to log")
+    _add_provider(capture)
 
-    scored = commands.add_parser(
-        "eval", help="Score the example gold set: routing, fields and tokens per language"
+    scored = commands.add_parser("eval", help="Score the gold set; exits 1 when any case misses")
+    scored.add_argument(
+        "--language",
+        type=Language,
+        choices=list(Language),
+        help="Only this language's cases: a live run of a few calls",
     )
     _add_provider(scored)
     return parser
@@ -53,13 +62,20 @@ def _add_provider(command: argparse.ArgumentParser) -> None:
     )
 
 
-def _print_routing(model: Model, text: str) -> int:
+def _score(model: Model, language: Language | None) -> int:
+    cases = [case for case in gold_cases() if language in (None, case.language)]
+    run = asyncio.run(evaluate_cases(model, cases))
+    sys.stdout.write(report(run))
+    return 1 if misses(run) else 0
+
+
+def _print_capture(model: Model, text: str) -> int:
+    engine = TwoPassCaptureEngine(model, EXAMPLE_PILLARS, headline_languages=HEADLINE_LANGUAGES)
     try:
-        router = Router(model, EXAMPLE_PILLARS, headline_languages=HEADLINE_LANGUAGES)
-        outcome = asyncio.run(router.route(_CLI_PILLARS, text=text))
+        outcome = asyncio.run(engine.capture(CaptureRequest(tracked=EXAMPLE_PILLARS, text=text)))
     except NoRecordedResponseError:
         sys.stderr.write(
-            "Only the gold set's sentences are recorded: route another with --provider vertex\n"
+            "Only the gold set's sentences are recorded: capture another with --provider vertex\n"
         )
         return 1
     heard = {
@@ -68,14 +84,16 @@ def _print_routing(model: Model, text: str) -> int:
         "headline": dict(outcome.heard.headline),
     }
     match outcome:
-        case Routed():
+        case Logged():
             answer = {
-                "applicable": True,
                 **heard,
-                "pillars": sorted(outcome.routes),
-                "mentions": {pillar: list(said) for pillar, said in outcome.mentions.items()},
+                "entries": {
+                    each.pillar: [entry.values for entry in each.entries]
+                    for each in outcome.extracted
+                },
+                "refused": {each.pillar: each.because.value for each in outcome.refused},
             }
         case NothingToLog():
-            answer = {"applicable": False, **heard, "reason": outcome.reason.value}
-    sys.stdout.write(f"{json.dumps(answer, indent=2)}\n")
+            answer = {**heard, "nothing_to_log": outcome.reason.value}
+    sys.stdout.write(f"{json.dumps(answer, indent=2, ensure_ascii=False, default=str)}\n")
     return 0

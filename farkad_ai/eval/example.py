@@ -57,10 +57,6 @@ async def evaluate_cases(model: Model, cases: Iterable[ExampleCase]) -> ExampleR
     )
 
 
-async def evaluate_examples(model: Model) -> ExampleRun:
-    return await evaluate_cases(model, gold_cases())
-
-
 def report(run: ExampleRun) -> str:
     rows = [
         "| Language | Captures | Routing | Fields | Validators | Tokens in / out | p95 in / out "
@@ -68,7 +64,9 @@ def report(run: ExampleRun) -> str:
         "| --- | --: | --: | --: | --: | --: | --: | --: | --: |",
     ]
     for language in Language:
-        rows.append(_row(language.value, [each for each in run if each.case.language is language]))
+        spoken = [each for each in run if each.case.language is language]
+        if spoken:
+            rows.append(_row(language.value, spoken))
     rows.append(_row("all", list(run)))
     models = sorted({usage.model for each in run for usage in each.score.usages})
     unparsed = RunScore(tuple(each.score for each in run)).unparsed_responses_by_model
@@ -81,7 +79,7 @@ def report(run: ExampleRun) -> str:
                 f"Model: {', '.join(models)}",
                 f"Prompts: {', '.join(_prompt_versions(run))}",
                 *(f"Unparsed: {model} x{count}" for model, count in sorted(unparsed.items())),
-                *(f"Miss: {miss}" for miss in _misses(run)),
+                *(f"Miss: {miss}" for miss in misses(run)),
             ]
         )
         + "\n"
@@ -133,7 +131,7 @@ def _is_in_its_own_script(tag: str, headline: str) -> bool:
     return is_arabic is (tag == Language.ar)
 
 
-def _misses(run: ExampleRun) -> list[str]:
+def misses(run: ExampleRun) -> list[str]:
     found = []
     for each in run:
         score = each.score
