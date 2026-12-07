@@ -1,20 +1,23 @@
+import json
 import re
-import runpy
 from pathlib import Path
 
 import pytest
 
+from farkad_ai.cli import main
+
 README = Path(__file__).parent.parent / "README.md"
 
 
-def test_the_readmes_example_runs_offline_and_logs_the_water(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+def test_the_readmes_capture_prints_what_the_readme_shows(
+    capsys: pytest.CaptureFixture[str],
 ) -> None:
-    example = re.search(r"```python\n(.*?)```", README.read_text(encoding="utf-8"), re.DOTALL)
-    assert example is not None
-    script = tmp_path / "example.py"
-    script.write_text(example.group(1), encoding="utf-8")
+    readme = README.read_text(encoding="utf-8")
+    command = re.search(r'^farkad-ai capture --text "(.+)"$', readme, re.MULTILINE)
+    shown = re.search(r"```json\n(.*?)```", readme, re.DOTALL)
+    assert command is not None
+    assert shown is not None
 
-    runpy.run_path(str(script))
+    assert main(["capture", "--text", command.group(1)]) == 0
 
-    assert "'volume_ml': 500.0" in capsys.readouterr().out
+    assert json.loads(capsys.readouterr().out) == json.loads(shown.group(1))
