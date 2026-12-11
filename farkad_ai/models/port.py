@@ -115,6 +115,7 @@ class Unavailability(StrEnum):
     provider_refused = "provider_refused"
     output_did_not_parse = "output_did_not_parse"
     usage_not_reported = "usage_not_reported"
+    timed_out = "timed_out"
 
 
 class MissingCredentialsError(Exception):

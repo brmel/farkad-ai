@@ -26,6 +26,7 @@ from farkad_ai.models.port import (
 from farkad_ai.models.vertex import MAX_OUTPUT_TOKENS, Retries, VertexModel
 
 ATTEMPTS = 3
+EACH_ATTEMPT = timedelta(milliseconds=50)
 CHOSEN = "gemini-chosen"
 REAL_SLEEP = asyncio.sleep
 ANSWER = {
@@ -107,16 +108,23 @@ async def test_an_answer_that_runs_on_is_cut_short_and_refused_as_unparsed() -> 
     assert refused.value.because is Unavailability.output_did_not_parse
 
 
+HANGS = 0
+
+
 class Vertex:
     def __init__(self, statuses: list[int]) -> None:
         self._statuses = statuses
         self.asked = 0
         self.paths: list[str] = []
+        self.waited: list[float] = []
 
     async def handle_async_request(self, request: httpx2.Request) -> httpx2.Response:
         status = self._statuses[min(self.asked, len(self._statuses) - 1)]
         self.asked += 1
         self.paths.append(request.url.path)
+        self.waited.append(request.extensions["timeout"]["read"])
+        if status == HANGS:
+            raise httpx2.ReadTimeout("no answer within the wait", request=request)
         body = ANSWER if status == httpx2.codes.OK else {"error": {"code": status}}
         return httpx2.Response(status, json=body, request=request)
 
@@ -144,7 +152,7 @@ async def ask() -> str:
     model = VertexModel.connected(
         project="a-project",
         location="europe-west1",
-        retries=Retries(ATTEMPTS, timedelta(seconds=2), timedelta(seconds=8)),
+        retries=Retries(ATTEMPTS, EACH_ATTEMPT, timedelta(seconds=2), timedelta(seconds=8)),
     ).choosing(fixed({ModelTier.fast: ModelChoice(CHOSEN)}))
     prompt = Prompt(PipelineStep.routing, "say what was eaten", "v1", utterance="lunch")
     return (await model.complete(prompt, schema=Said, tier=ModelTier.fast)).value.said
@@ -175,3 +183,16 @@ async def test_the_model_is_given_up_on_after_the_attempts_or_at_once_when_refus
     with pytest.raises(ModelUnavailableError):
         await ask()
     assert vertex.asked == asked
+
+
+@pytest.mark.anyio
+async def test_a_model_that_never_answers_is_given_up_on_after_each_attempt_times_out(
+    vertex_answering: Callable[..., Vertex],
+) -> None:
+    vertex = vertex_answering(HANGS)
+
+    with pytest.raises(ModelUnavailableError) as given_up:
+        await ask()
+
+    assert given_up.value.because is Unavailability.timed_out
+    assert vertex.waited == [EACH_ATTEMPT.total_seconds()] * ATTEMPTS
