@@ -10,6 +10,7 @@ from google import genai
 from google.auth.exceptions import DefaultCredentialsError
 from google.genai import types
 from google.genai.errors import APIError
+from httpx2 import TimeoutException
 from pydantic import BaseModel, ValidationError
 
 from farkad_ai.models.port import (
@@ -41,6 +42,7 @@ _THINKING_BUDGET: Mapping[Reasoning, int] = {
 @dataclass(frozen=True, slots=True)
 class Retries:
     attempts: int
+    each_attempt: timedelta
     first_wait: timedelta
     longest_wait: timedelta
 
@@ -89,6 +91,10 @@ class VertexModel(Model):
             refusal = f"{type(error).__name__} {error.code}"
             raise ModelUnavailableError(
                 tier, choice.model, Unavailability.provider_refused, refusal
+            ) from error
+        except TimeoutException as error:
+            raise ModelUnavailableError(
+                tier, choice.model, Unavailability.timed_out, type(error).__name__
             ) from error
         latency_ms = int((time.monotonic() - started) * 1000)
         try:
@@ -152,11 +158,12 @@ def _retrying(retries: Retries | None) -> types.HttpOptions | None:
     if retries is None:
         return None
     return types.HttpOptions(
+        timeout=int(retries.each_attempt.total_seconds() * 1000),
         retry_options=types.HttpRetryOptions(
             attempts=retries.attempts,
             initial_delay=retries.first_wait.total_seconds(),
             max_delay=retries.longest_wait.total_seconds(),
-        )
+        ),
     )
 
 
