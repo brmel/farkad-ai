@@ -19,6 +19,7 @@ class PillarSpec(Protocol):
 class NothingToLogReason(StrEnum):
     not_a_health_log = "not_a_health_log"
     no_enabled_pillar = "no_enabled_pillar"
+    a_lasting_fact = "a_lasting_fact"
 
 
 @dataclass(frozen=True, slots=True)

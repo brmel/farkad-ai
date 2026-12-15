@@ -65,14 +65,11 @@ class Router:
         )
         answer = completion.value
         heard = answer.heard(text)
-        if not answer.is_health_related:
-            return NothingToLog(heard, NothingToLogReason.not_a_health_log, (completion.usage,))
-
         known = [mention for mention in answer.mentions if mention.pillar in self._known]
         named = frozenset(mention.pillar for mention in known)
-        routes = named & tracked
+        routes = named & tracked if answer.is_health_related else frozenset()
         if not routes:
-            return NothingToLog(heard, NothingToLogReason.no_enabled_pillar, (completion.usage,))
+            return NothingToLog(heard, _why_nothing(answer), (completion.usage,))
 
         return Routed(
             heard=heard,
@@ -84,3 +81,11 @@ class Router:
             },
             usage=completion.usage,
         )
+
+
+def _why_nothing(answer: PassOne) -> NothingToLogReason:
+    if answer.states_a_lasting_fact:
+        return NothingToLogReason.a_lasting_fact
+    if answer.is_health_related:
+        return NothingToLogReason.no_enabled_pillar
+    return NothingToLogReason.not_a_health_log
