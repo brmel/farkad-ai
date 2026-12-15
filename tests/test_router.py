@@ -93,6 +93,20 @@ async def test_a_lasting_fact_is_reported_whether_or_not_anything_is_logged(
     assert outcome.heard.states_a_lasting_fact
 
 
+@pytest.mark.parametrize(
+    "answer",
+    [
+        heard("food", states_a_lasting_fact=True),
+        heard(is_health_related=False, states_a_lasting_fact=True),
+    ],
+)
+async def test_a_lasting_fact_with_nothing_to_log_says_so(answer: dict[str, object]) -> None:
+    outcome = await routed(answer, frozenset({"water"}))
+
+    assert isinstance(outcome, NothingToLog)
+    assert outcome.reason is NothingToLogReason.a_lasting_fact
+
+
 class TestTheHeadlineIsWrittenInEveryLanguageAsked:
     @pytest.mark.parametrize("is_health_related", [True, False])
     async def test_whether_or_not_anything_is_logged(self, is_health_related: bool) -> None:
