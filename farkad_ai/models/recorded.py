@@ -74,7 +74,11 @@ class RecordedModel(Model):
             value = schema.model_validate(recording.value)
         except ValidationError as error:
             raise ModelUnavailableError(
-                tier, counted.model, Unavailability.output_did_not_parse, schema.__name__
+                tier,
+                counted.model,
+                Unavailability.output_did_not_parse,
+                schema.__name__,
+                usages=(counted,),
             ) from error
         return Completion(value=value, usage=counted)
 

@@ -12,7 +12,7 @@ from farkad_ai.extraction.port import TrackedPillar
 from farkad_ai.models.port import Model, ModelUnavailableError, Unavailability
 from farkad_ai.pipeline.engine import TwoPassCaptureEngine
 from farkad_ai.pipeline.port import CaptureEngine, CaptureRequest, Logged
-from farkad_ai.routing.port import NothingToLog, PillarSpec
+from farkad_ai.routing.port import NothingToLog
 
 
 class GoldCase(BaseModel):
@@ -35,7 +35,7 @@ class Scored[Case: GoldCase]:
 
 async def evaluate[Case: GoldCase](
     model: Model,
-    catalogue: Iterable[PillarSpec],
+    catalogue: Mapping[str, str],
     tracked: tuple[TrackedPillar, ...],
     cases: Iterable[Case],
     *,
@@ -70,6 +70,7 @@ async def _scored(
             heard="",
             routed=(),
             extracted={},
+            usages=unavailable.usages,
             unparsed_response_from=unavailable.model,
         )
     elapsed_ms = _milliseconds_since(started)

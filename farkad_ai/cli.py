@@ -13,7 +13,7 @@ from farkad_ai.eval.example import (
     misses,
     report,
 )
-from farkad_ai.eval.pillars import EXAMPLE_PILLARS
+from farkad_ai.eval.pillars import EXAMPLE_CATALOGUE, EXAMPLE_PILLARS
 from farkad_ai.eval.providers import ProviderName, connect
 from farkad_ai.models.port import MissingCredentialsError, Model
 from farkad_ai.models.recorded import NoRecordedResponseError
@@ -70,7 +70,7 @@ def _score(model: Model, language: Language | None) -> int:
 
 
 def _print_capture(model: Model, text: str) -> int:
-    engine = TwoPassCaptureEngine(model, EXAMPLE_PILLARS, headline_languages=HEADLINE_LANGUAGES)
+    engine = TwoPassCaptureEngine(model, EXAMPLE_CATALOGUE, headline_languages=HEADLINE_LANGUAGES)
     try:
         outcome = asyncio.run(engine.capture(CaptureRequest(tracked=EXAMPLE_PILLARS, text=text)))
     except NoRecordedResponseError:

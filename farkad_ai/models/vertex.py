@@ -97,21 +97,24 @@ class VertexModel(Model):
                 tier, choice.model, Unavailability.timed_out, type(error).__name__
             ) from error
         latency_ms = int((time.monotonic() - started) * 1000)
+        usage = _usage(response, prompt, choice.model, latency_ms)
         try:
             value = schema.model_validate(response.parsed)
         except ValidationError as error:
             raise ModelUnavailableError(
-                tier, choice.model, Unavailability.output_did_not_parse, schema.__name__
+                tier,
+                choice.model,
+                Unavailability.output_did_not_parse,
+                schema.__name__,
+                usages=() if usage is None else (usage,),
             ) from error
-        tokens = _tokens(response, tier, choice.model)
-        usage = Usage.answering(
-            prompt,
-            model=choice.model,
-            input_tokens=tokens.input,
-            cached_input_tokens=tokens.cached,
-            output_tokens=tokens.output,
-            latency_ms=latency_ms,
-        )
+        if usage is None:
+            raise ModelUnavailableError(
+                tier,
+                choice.model,
+                Unavailability.usage_not_reported,
+                "the response counted no tokens",
+            )
         return Completion(value=value, usage=usage)
 
 
@@ -128,29 +131,25 @@ def _asking(
     )
 
 
-@dataclass(frozen=True, slots=True)
-class _Tokens:
-    input: int
-    cached: int
-    output: int
-
-
-def _tokens(response: types.GenerateContentResponse, tier: ModelTier, model: str) -> _Tokens:
+def _usage(
+    response: types.GenerateContentResponse, prompt: Prompt, model: str, latency_ms: int
+) -> Usage | None:
     metadata = response.usage_metadata
     if (
         metadata is None
         or metadata.prompt_token_count is None
         or metadata.candidates_token_count is None
     ):
-        raise ModelUnavailableError(
-            tier, model, Unavailability.usage_not_reported, "the response counted no tokens"
-        )
+        return None
     # `thoughts_token_count` and `cached_content_token_count` are absent, not zero, when there were
     # none: https://googleapis.github.io/python-genai/
-    return _Tokens(
-        input=metadata.prompt_token_count,
-        cached=metadata.cached_content_token_count or 0,
-        output=metadata.candidates_token_count + (metadata.thoughts_token_count or 0),
+    return Usage.answering(
+        prompt,
+        model=model,
+        input_tokens=metadata.prompt_token_count,
+        cached_input_tokens=metadata.cached_content_token_count or 0,
+        output_tokens=metadata.candidates_token_count + (metadata.thoughts_token_count or 0),
+        latency_ms=latency_ms,
     )
 
 

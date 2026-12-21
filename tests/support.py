@@ -33,6 +33,11 @@ def a_usage(step: StrEnum) -> Usage:
     )
 
 
+def paid_for(prompt: Prompt, because: Unavailability) -> tuple[Usage, ...]:
+    answered = because is Unavailability.output_did_not_parse
+    return (a_usage(prompt.step),) if answered else ()
+
+
 HEADLINE_LANGUAGES = {"en": "English", "fr": "French"}
 HEADLINE = {"en": "Two glasses of water", "fr": "Deux verres d'eau"}
 
@@ -61,12 +66,6 @@ class ScriptedModel(Model):
         self.asked.append(prompt)
         self.schemas.append(schema)
         return Completion(value=schema.model_validate(self._answer), usage=a_usage(prompt.step))
-
-
-@dataclass(frozen=True, slots=True)
-class Spec:
-    pillar: str
-    intent: str
 
 
 class Item(BaseModel):
@@ -101,6 +100,8 @@ class AnswersByStep(Model):
         self.asked.append((prompt, tier))
         match self._answers[prompt.step.value]:
             case Unavailability() as because:
-                raise ModelUnavailableError(tier, f"model-{tier}", because, "detail")
+                raise ModelUnavailableError(
+                    tier, f"model-{tier}", because, "detail", usages=paid_for(prompt, because)
+                )
             case answer:
                 return Completion(value=schema.model_validate(answer), usage=a_usage(prompt.step))

@@ -14,7 +14,6 @@ class PipelineStep(StrEnum):
     routing = "routing"
     extraction = "extraction"
     recompute = "recompute"
-    memory = "memory"
 
 
 class Reasoning(StrEnum):
@@ -57,7 +56,7 @@ class MediaBlob:
 class Usage(BaseModel):
     model_config = ConfigDict(extra="ignore", frozen=True)
 
-    step: str
+    step: StrEnum
     model: str
     prompt_version: str
     input_modality: InputModality
@@ -124,12 +123,24 @@ class MissingCredentialsError(Exception):
 
 
 class ModelUnavailableError(Exception):
-    """Carries no prompt and no transcript, which a log would then hold."""
+    """Carries no prompt and no transcript, which a log would then hold.
 
-    def __init__(self, tier: ModelTier, model: str, because: Unavailability, detail: str) -> None:
+    `usages` holds every call that was answered, and so paid for, before this was raised.
+    """
+
+    def __init__(
+        self,
+        tier: ModelTier,
+        model: str,
+        because: Unavailability,
+        detail: str,
+        *,
+        usages: tuple[Usage, ...] = (),
+    ) -> None:
         super().__init__(f"{tier} model {model} unavailable: {because} ({detail})")
         self.model = model
         self.because = because
+        self.usages = usages
 
 
 @dataclass(frozen=True, slots=True)

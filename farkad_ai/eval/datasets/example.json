@@ -107,7 +107,8 @@
       "expected": {
         "sleep": [{"category": "night", "duration_minutes": 300}],
         "water": [{"category": "coffee"}]
-      }
+      },
+      "flags": ["sleep.duration_minutes"]
     },
     {
       "language": "code-switched",

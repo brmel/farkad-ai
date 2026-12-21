@@ -98,3 +98,4 @@ async def test_an_adapter_refuses_an_answer_that_does_not_fit_the_schema_with_a_
         await adapter({"said": 1}).complete(PROMPT, schema=Said, tier=ModelTier.fast)
 
     assert refused.value.because is Unavailability.output_did_not_parse
+    assert [usage.step for usage in refused.value.usages] == [PipelineStep.routing]

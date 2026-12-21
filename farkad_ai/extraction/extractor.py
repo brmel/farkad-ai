@@ -49,26 +49,32 @@ class PillarExtractor:
                 "extraction_tier_escalated",
                 extra={"pillar": context.pillar.pillar, "model": unavailable.model},
             )
-            return await self._extract_at(ModelTier.standard, context)
+            return await self._extract_at(ModelTier.standard, context, paid=unavailable.usages)
 
-    async def _extract_at(self, tier: ModelTier, context: ExtractionContext) -> ExtractionResult:
+    async def _extract_at(
+        self, tier: ModelTier, context: ExtractionContext, *, paid: tuple[Usage, ...] = ()
+    ) -> ExtractionResult:
         pillar = context.pillar
-        entries, usage = await ask_for_entries(
-            self._model,
-            INSTRUCTIONS,
-            pillar,
-            step=PipelineStep.extraction,
-            tier=tier,
-            entry_schema=said_entry(pillar.entry_schema),
-            utterance="\n".join(context.mentions),
-            media=context.media,
-            briefing=context.briefing,
-            log=context.transcript,
-        )
+        try:
+            entries, usage = await ask_for_entries(
+                self._model,
+                INSTRUCTIONS,
+                pillar,
+                step=PipelineStep.extraction,
+                tier=tier,
+                entry_schema=said_entry(pillar.entry_schema),
+                utterance="\n".join(context.mentions),
+                media=context.media,
+                briefing=context.briefing,
+                log=context.transcript,
+            )
+        except ModelUnavailableError as unavailable:
+            unavailable.usages = (*paid, *unavailable.usages)
+            raise
         return ExtractionResult(
             pillar=pillar.pillar,
             entries=tuple(_extracted(pillar, entry) for entry in entries),
-            usage=usage,
+            usages=(*paid, usage),
         )
 
 

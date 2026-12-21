@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from collections.abc import Iterable, Mapping
+from collections.abc import Mapping
 
 from farkad_ai.models.port import (
     Completion,
@@ -19,7 +19,6 @@ from farkad_ai.routing.pass_one import (
 from farkad_ai.routing.port import (
     NothingToLog,
     NothingToLogReason,
-    PillarSpec,
     Routed,
     RoutingOutcome,
 )
@@ -29,18 +28,17 @@ class Router:
     def __init__(
         self,
         model: Model,
-        catalogue: Iterable[PillarSpec],
+        catalogue: Mapping[str, str],
         *,
         headline_languages: Mapping[str, str],
         rules: tuple[str, ...] = (),
     ) -> None:
-        specs = tuple(catalogue)
         typed, transcribed = answer_schemas(headline_languages)
         self._model = model
-        self._known = frozenset(spec.pillar for spec in specs)
-        self._typed = (routing_instructions(specs, rules=rules), typed)
+        self._known = frozenset(catalogue)
+        self._typed = (routing_instructions(catalogue, rules=rules), typed)
         self._transcribing = (
-            routing_instructions(specs, rules=rules, transcribing=True),
+            routing_instructions(catalogue, rules=rules, transcribing=True),
             transcribed,
         )
 

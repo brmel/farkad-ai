@@ -6,7 +6,7 @@ from typing import Any
 from pydantic import BaseModel, ConfigDict, Field, create_model
 
 from farkad_ai.prompts import prompt, schema_words
-from farkad_ai.routing.port import Heard, PillarSpec
+from farkad_ai.routing.port import Heard
 
 _WORDS = schema_words("pass_one")
 INSTRUCTIONS = prompt("pass_one")
@@ -16,11 +16,11 @@ _TYPED = prompt("pass_one_typed")
 
 
 def routing_instructions(
-    catalogue: Iterable[PillarSpec], *, rules: tuple[str, ...] = (), transcribing: bool = False
+    catalogue: Mapping[str, str], *, rules: tuple[str, ...] = (), transcribing: bool = False
 ) -> str:
     instructions = INSTRUCTIONS.format(
         opening=(_TRANSCRIBING if transcribing else _TYPED).text,
-        pillars=_listed(f"{spec.pillar}: {spec.intent}" for spec in catalogue),
+        pillars=_listed(f"{pillar}: {intent}" for pillar, intent in catalogue.items()),
     )
     if not rules:
         return instructions

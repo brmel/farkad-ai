@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from collections.abc import Iterable, Mapping
+from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass
 from enum import StrEnum
 
@@ -86,31 +86,52 @@ class RecoveryEntry(Entry):
     duration_minutes: float | None = None
 
 
+type Review = Callable[[Mapping[str, object]], Iterable[Finding]]
+
+_SHORT_NIGHT_MINUTES = 360
+
+
+def _nothing_to_review(entry: Mapping[str, object]) -> Iterable[Finding]:
+    return ()
+
+
+def _a_short_night(entry: Mapping[str, object]) -> Iterable[Finding]:
+    match entry:
+        case {"category": Rest.night, "duration_minutes": float(minutes)} if (
+            minutes < _SHORT_NIGHT_MINUTES
+        ):
+            return (Finding(field="duration_minutes", reason="a short night"),)
+        case _:
+            return ()
+
+
 @dataclass(frozen=True, slots=True)
 class ExamplePillar:
-    """What a consumer supplies for one pillar: small on purpose, with nothing to review."""
+    """What a consumer supplies for one pillar: small on purpose."""
 
     pillar: str
-    intent: str
     title: str
     guidance: str
     examples: str
     entry_schema: type[BaseModel]
+    reviewed_by: Review
     label_fields: frozenset[str] = frozenset()
 
     def review(self, entry: Mapping[str, object]) -> Iterable[Finding]:
-        return ()
+        return self.reviewed_by(entry)
 
 
-def _example(pillar: str, entry_schema: type[BaseModel]) -> ExamplePillar:
+def _example(
+    pillar: str, entry_schema: type[BaseModel], reviewed_by: Review = _nothing_to_review
+) -> ExamplePillar:
     words = topic_words(pillar)
     return ExamplePillar(
         pillar,
-        words["intent"],
         words["title"],
         words["guidance"],
         worked_example(pillar),
         entry_schema,
+        reviewed_by,
     )
 
 
@@ -118,8 +139,12 @@ EXAMPLE_PILLARS: tuple[ExamplePillar, ...] = (
     _example("food", FoodEntry),
     _example("water", WaterEntry),
     _example("exercise", ExerciseEntry),
-    _example("sleep", SleepEntry),
+    _example("sleep", SleepEntry, _a_short_night),
     _example("supplements", SupplementEntry),
     _example("drugs", DrugEntry),
     _example("recovery", RecoveryEntry),
 )
+
+EXAMPLE_CATALOGUE: Mapping[str, str] = {
+    each.pillar: topic_words(each.pillar)["intent"] for each in EXAMPLE_PILLARS
+}
