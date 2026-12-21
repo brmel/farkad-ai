@@ -74,7 +74,7 @@ def test_no_prompt_or_worked_example_quotes_the_gold_set() -> None:
 
 
 def test_the_routing_prompt_gives_no_pillar_a_meaning_the_catalogue_did_not() -> None:
-    told = set(re.findall(r"\w+", routing_instructions(()).casefold()))
+    told = set(re.findall(r"\w+", routing_instructions({}).casefold()))
     pillar_words = {
         word for pillar in EXAMPLE_PILLARS for word in (pillar.pillar, *pillar.title.split())
     }

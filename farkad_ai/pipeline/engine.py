@@ -2,11 +2,11 @@ from __future__ import annotations
 
 import asyncio
 import logging
-from collections.abc import Iterable, Mapping
+from collections.abc import Mapping
 
 from farkad_ai.extraction.extractor import PillarExtractor
-from farkad_ai.extraction.port import ExtractionContext, ExtractionResult, TrackedPillar
-from farkad_ai.models.port import Model, ModelUnavailableError
+from farkad_ai.extraction.port import ExtractionContext, TrackedPillar
+from farkad_ai.models.port import Model, ModelUnavailableError, Usage
 from farkad_ai.pipeline.port import (
     CaptureEngine,
     CaptureOutcome,
@@ -15,19 +15,24 @@ from farkad_ai.pipeline.port import (
     PillarEntries,
     PillarRefused,
 )
-from farkad_ai.routing.port import NothingToLog, PillarSpec, Routed
+from farkad_ai.routing.port import NothingToLog, Routed
 from farkad_ai.routing.router import Router
+
+type _Attempted = tuple[PillarEntries | PillarRefused, tuple[Usage, ...]]
 
 _log = logging.getLogger(__name__)
 
 
 class TwoPassCaptureEngine(CaptureEngine):
-    """Routes a capture once, then extracts each tracked pillar it names, side by side."""
+    """Routes a capture once, then extracts each tracked pillar it names, side by side.
+
+    `catalogue` says what each pillar records, tracked or not: `{"water": "tracks water intake"}`.
+    """
 
     def __init__(
         self,
         model: Model,
-        catalogue: Iterable[PillarSpec],
+        catalogue: Mapping[str, str],
         *,
         headline_languages: Mapping[str, str],
         routing_rules: tuple[str, ...] = (),
@@ -72,39 +77,30 @@ class TwoPassCaptureEngine(CaptureEngine):
         return _logged(routed, attempts)
 
 
-def _logged(routed: Routed, attempts: Iterable[ExtractionResult | PillarRefused]) -> Logged:
-    extracted: list[PillarEntries] = []
-    refused: list[PillarRefused] = []
-    usages = [routed.usage]
-    for attempt in attempts:
-        match attempt:
-            case PillarRefused():
-                refused.append(attempt)
-            case ExtractionResult(pillar=pillar, entries=entries, usage=usage):
-                usages.append(usage)
-                extracted.append(PillarEntries(pillar=pillar, entries=entries))
+def _logged(routed: Routed, attempts: list[_Attempted]) -> Logged:
+    outcomes = [outcome for outcome, _ in attempts]
     return Logged(
         heard=routed.heard,
         routes=routed.routes,
         untracked=routed.untracked,
-        extracted=tuple(extracted),
-        refused=tuple(refused),
-        usages=tuple(usages),
+        extracted=tuple(each for each in outcomes if isinstance(each, PillarEntries)),
+        refused=tuple(each for each in outcomes if isinstance(each, PillarRefused)),
+        usages=(routed.usage, *(usage for _, usages in attempts for usage in usages)),
     )
 
 
-async def _attempt(
-    extractor: PillarExtractor, context: ExtractionContext
-) -> ExtractionResult | PillarRefused:
+async def _attempt(extractor: PillarExtractor, context: ExtractionContext) -> _Attempted:
+    pillar = context.pillar.pillar
     try:
-        return await extractor.extract(context)
+        result = await extractor.extract(context)
     except ModelUnavailableError as unavailable:
         _log.warning(
             "pillar extraction failed",
             extra={
-                "pillar": context.pillar.pillar,
+                "pillar": pillar,
                 "model": unavailable.model,
                 "because": unavailable.because.value,
             },
         )
-        return PillarRefused(pillar=context.pillar.pillar, because=unavailable.because)
+        return PillarRefused(pillar=pillar, because=unavailable.because), unavailable.usages
+    return PillarEntries(pillar=pillar, entries=result.entries), result.usages

@@ -16,12 +16,17 @@ def run(*command: str) -> tuple[int, str]:
     return code, stdout.getvalue()
 
 
-def test_the_example_eval_replays_each_language_the_same_way_every_time() -> None:
-    first, second = run("eval"), run("eval")
+def without_seconds(table: str) -> list[list[str]]:
+    rows = [line.split("|") for line in table.splitlines()]
+    seconds = next(column for column, name in enumerate(rows[0]) if "Seconds" in name)
+    return [row[:seconds] + row[seconds + 1 :] for row in rows]
 
-    assert first == second
-    code, table = first
+
+def test_the_example_eval_replays_each_language_the_same_way_every_time() -> None:
+    (code, table), (_, again) = run("eval"), run("eval")
+
     assert code == 0
+    assert without_seconds(table) == without_seconds(again)
     cases = {language: 3 for language in Language} | {Language.ar: 4}
     for language, count in cases.items():
         assert f"| {language} | {count} |" in table

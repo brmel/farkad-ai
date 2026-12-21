@@ -88,6 +88,45 @@ the prompt; fine-tuning, because prompts and the gold set iterate faster; and
 [agents](https://www.anthropic.com/research/building-effective-agents), because a fixed pipeline
 is cheaper and reproducible.
 
+## Public API
+
+Everything a consumer imports comes from `farkad_ai`, except the Gemini adapter
+(`farkad_ai.models.vertex`, which needs the `google` extra) and the eval (`farkad_ai.eval`). Any
+other module may change without notice, the example topics below included.
+
+```python
+import asyncio
+
+from farkad_ai import CaptureRequest, Logged, RecordedModel, TwoPassCaptureEngine
+from farkad_ai.eval.example import (
+    EXAMPLE_CATALOGUE,
+    EXAMPLE_PILLARS,
+    HEADLINE_LANGUAGES,
+    RECORDINGS,
+)
+
+engine = TwoPassCaptureEngine(
+    RecordedModel(RECORDINGS), EXAMPLE_CATALOGUE, headline_languages=HEADLINE_LANGUAGES
+)
+request = CaptureRequest(tracked=EXAMPLE_PILLARS, text="I drank 500 ml of water")
+match asyncio.run(engine.capture(request)):
+    case Logged(extracted=(water,)):
+        print(water.pillar, water.entries[0].values["volume_ml"])
+```
+
+| For | Names |
+| --- | --- |
+| Capturing | `TwoPassCaptureEngine`, `CaptureEngine`, `CaptureRequest`, `CaptureOutcome` |
+| What was captured | `Logged`, `NothingToLog`, `NothingToLogReason`, `Heard`, `PillarEntries`, `PillarRefused`, `ExtractedEntry`, `Finding`, `StatedTime`, `PartOfDay` |
+| Describing a pillar | `TrackedPillar` |
+| Correcting an entry | `EntryRecomputer`, `Recomputation` |
+| Memory | `Disclosure`, `Fact`, `FactSource`, `EmptyFactError`, `HabitBaseline`, `UsualAmount`, `core_sheet`, `briefed`, `folded` |
+| Asking a model | `Model`, `Prompt`, `PipelineStep`, `Completion`, `MediaBlob`, `MediaType`, `InputModality` |
+| Choosing a model | `ModelTier`, `ModelChoice`, `Reasoning`, `TierChoices`, `fixed` |
+| What a call cost, or why it failed | `Usage`, `ModelUnavailableError`, `Unavailability`, `MissingCredentialsError` |
+| Replaying and recording | `RecordedModel`, `RecordingModel`, `NoRecordedResponseError` |
+| Scoring, from `farkad_ai.eval` | `GoldCase`, `evaluate`, `Scored`, `CaptureScore`, `RunScore` |
+
 ## How it works
 
 A capture is a fixed pipeline of model calls: the code decides every step. A *pillar* is a topic
@@ -108,8 +147,10 @@ flowchart TD
 ```
 
 The result is `Logged` or `NothingToLog`, each with what was heard and the token usage of every
-call. A topic that still fails on the stronger model is reported in `Logged.refused`, and the
-others are kept.
+call, one whose answer did not parse included; `ModelUnavailableError.usages` holds the same when the
+whole capture fails. A topic that still fails on the stronger model is reported in `Logged.refused`, and the
+others are kept. A response that reports no token counts
+adds nothing to either, since its size is unknown.
 
 | Folder | Holds |
 | --- | --- |

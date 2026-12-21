@@ -16,11 +16,11 @@ from farkad_ai.models.port import (
 )
 from farkad_ai.pipeline.port import CaptureRequest
 from farkad_ai.routing.pass_one import Mention
-from tests.support import HEADLINE, HEADLINE_LANGUAGES, AnswersByStep, Spec, Tracked, routing_answer
+from tests.support import HEADLINE, HEADLINE_LANGUAGES, AnswersByStep, Tracked, routing_answer
 
 pytestmark = pytest.mark.anyio
 
-CATALOGUE = (Spec("water", "drinks"),)
+CATALOGUE = {"water": "drinks"}
 A_GLASS = routing_answer(Mention(pillar="water", said="a glass"))
 
 
@@ -97,7 +97,7 @@ async def test_an_answer_that_does_not_parse_scores_zero_and_stays_in_the_run() 
 
     assert not scored.score.routing_is_exact
     assert scored.score.unparsed_response_from == "model-fast"
-    assert scored.score.usages == ()
+    assert len(scored.score.usages) == 1
 
 
 class AnswersAfterAPause(AnswersByStep):
@@ -141,7 +141,7 @@ async def test_the_example_eval_reports_tokens_for_a_model_of_any_provider() -> 
 
     table = report(await evaluate_cases(model, gold_cases()))
 
-    assert "| all | 16 | 6% | 0% | 100% | 10 / 5 | 10 / 5 |" in table
+    assert "| all | 16 | 6% | 0% | 94% | 10 / 5 | 10 / 5 |" in table
     assert "Model: gemini-2.5-flash-lite" in table
     assert "Prompts: routing " in table
 

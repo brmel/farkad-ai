@@ -10,11 +10,11 @@ from farkad_ai.routing.port import (
     RoutingOutcome,
 )
 from farkad_ai.routing.router import Router
-from tests.support import HEADLINE, HEADLINE_LANGUAGES, ScriptedModel, Spec, routing_answer
+from tests.support import HEADLINE, HEADLINE_LANGUAGES, ScriptedModel, routing_answer
 
 pytestmark = pytest.mark.anyio
 
-CATALOGUE = (Spec("water", "tracks water intake"), Spec("food", "logs meals and snacks"))
+CATALOGUE = {"water": "tracks water intake", "food": "logs meals and snacks"}
 
 
 SAID = "I drank two glasses of water"

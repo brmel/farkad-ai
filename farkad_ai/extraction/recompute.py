@@ -20,7 +20,7 @@ INSTRUCTIONS = prompt("recompute")
 
 
 @dataclass(frozen=True, slots=True)
-class _Recomputation:
+class Recomputation:
     values: dict[str, object]
     usage: Usage
 
@@ -31,7 +31,7 @@ class EntryRecomputer:
 
     async def recompute(
         self, pillar: TrackedPillar, stated: Mapping[str, object], *, said: str = ""
-    ) -> _Recomputation:
+    ) -> Recomputation:
         entries, usage = await ask_for_entries(
             self._model,
             INSTRUCTIONS,
@@ -48,5 +48,6 @@ class EntryRecomputer:
                 usage.model,
                 Unavailability.output_did_not_parse,
                 f"no {pillar.pillar} entry recomputed",
+                usages=(usage,),
             )
-        return _Recomputation(values=entries[0], usage=usage)
+        return Recomputation(values=entries[0], usage=usage)

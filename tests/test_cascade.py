@@ -13,7 +13,7 @@ from farkad_ai.models.port import (
     Prompt,
     Unavailability,
 )
-from tests.support import Tracked, a_usage
+from tests.support import Tracked, a_usage, paid_for
 
 TWO_EGGS = ExtractionContext(pillar=Tracked("food"), transcript="two eggs", mentions=("two eggs",))
 
@@ -29,7 +29,9 @@ class TierScript(Model):
         self.asked.append(tier)
         match self._answers[tier.value]:
             case Unavailability() as because:
-                raise ModelUnavailableError(tier, f"model-{tier}", because, "detail")
+                raise ModelUnavailableError(
+                    tier, f"model-{tier}", because, "detail", usages=paid_for(prompt, because)
+                )
             case item:
                 answer = {"entries": [{"pillar": "food", "item": item}]}
                 return Completion(value=schema.model_validate(answer), usage=a_usage(prompt.step))
@@ -52,8 +54,11 @@ async def test_the_fast_tier_answers_when_it_can() -> None:
 async def test_an_answer_that_did_not_parse_escalates_to_standard() -> None:
     script = TierScript(fast=Unavailability.output_did_not_parse, standard="standard")
 
-    assert await escalated(script) == "standard"
+    result = await PillarExtractor(script).extract(TWO_EGGS)
+
+    assert result.entries[0].values["item"] == "standard"
     assert script.asked == [ModelTier.fast, ModelTier.standard]
+    assert len(result.usages) == 2
 
 
 @pytest.mark.anyio
@@ -75,6 +80,7 @@ async def test_both_tiers_unparsed_is_a_refusal() -> None:
         fast=Unavailability.output_did_not_parse, standard=Unavailability.output_did_not_parse
     )
 
-    with pytest.raises(ModelUnavailableError):
+    with pytest.raises(ModelUnavailableError) as refused:
         await escalated(script)
     assert script.asked == [ModelTier.fast, ModelTier.standard]
+    assert len(refused.value.usages) == 2

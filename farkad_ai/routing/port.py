@@ -3,17 +3,8 @@ from __future__ import annotations
 from collections.abc import Mapping
 from dataclasses import dataclass
 from enum import StrEnum
-from typing import Protocol
 
 from farkad_ai.models.port import Usage
-
-
-class PillarSpec(Protocol):
-    @property
-    def pillar(self) -> str: ...
-
-    @property
-    def intent(self) -> str: ...
 
 
 class NothingToLogReason(StrEnum):

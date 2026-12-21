@@ -64,4 +64,4 @@ class ExtractedEntry:
 class ExtractionResult:
     pillar: str
     entries: tuple[ExtractedEntry, ...]
-    usage: Usage
+    usages: tuple[Usage, ...]

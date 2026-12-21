@@ -60,3 +60,4 @@ async def test_an_answer_that_states_nothing_is_refused(entries: list[object]) -
         await EntryRecomputer(model).recompute(FOOD, STATED)
 
     assert refused.value.because is Unavailability.output_did_not_parse
+    assert refused.value.usages == (a_usage(PipelineStep.recompute),)

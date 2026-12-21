@@ -19,11 +19,11 @@ from farkad_ai.pipeline.port import CaptureRequest, Logged
 from farkad_ai.routing.pass_one import Mention
 from farkad_ai.routing.port import NothingToLog, NothingToLogReason
 from farkad_ai.stated_time import PartOfDay, StatedTime, TimeHint
-from tests.support import HEADLINE, HEADLINE_LANGUAGES, AnswersByStep, Spec, Tracked, routing_answer
+from tests.support import HEADLINE, HEADLINE_LANGUAGES, AnswersByStep, Tracked, routing_answer
 
 pytestmark = pytest.mark.anyio
 
-CATALOGUE = (Spec("water", "tracks water intake"), Spec("food", "logs meals"))
+CATALOGUE = {"water": "tracks water intake", "food": "logs meals"}
 WATER = Tracked("water", title="Water", guidance="Count the glasses.", examples='"a glass" → 1')
 
 
@@ -174,6 +174,17 @@ async def test_a_refused_pillar_is_reported_with_why_and_the_other_keeps_its_ent
         (extracted.pillar, [entry.values["item"] for entry in extracted.entries])
         for extracted in outcome.extracted
     ] == [("water", ["glass"])]
+
+
+async def test_the_answers_a_refused_pillar_was_paid_for_are_counted() -> None:
+    model = AnswersByStep(
+        routing=heard(("water", "a glass")), extraction=Unavailability.output_did_not_parse
+    )
+
+    outcome = await captured(model, WATER)
+
+    assert isinstance(outcome, Logged) and outcome.extracted == ()
+    assert [usage.step for usage in outcome.usages] == ["routing", "extraction", "extraction"]
 
 
 async def test_a_bug_in_a_specialist_is_raised_not_reported_as_refused() -> None:
