@@ -163,6 +163,6 @@ adds nothing to either, since its size is unknown.
 | `eval/` | the gold set, scoring, recordings and the example topics |
 
 A new vendor is one file implementing `Model` and one case in `eval/providers.py`;
-`tests/test_adapter_contract.py` holds what every adapter must pass.
+`tests/models/test_adapter_contract.py` holds what every adapter must pass.
 
 [Contributing](CONTRIBUTING.md) · [Releases](https://github.com/brmel/farkad-ai/releases) · [Security](SECURITY.md) · [Apache 2.0](LICENSE)
