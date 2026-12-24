@@ -37,7 +37,7 @@ with no recorded answer, and `pytest` fails saying which changed. Record new ans
 model, which spends money on your account and replaces every recording:
 
 ```bash
-pytest tests/test_gold.py --live vertex
+pytest tests/evaluation/test_gold.py --live vertex
 ```
 
 If you cannot record on Vertex, say so in the pull request and the maintainer records them.
