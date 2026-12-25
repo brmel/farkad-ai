@@ -8,9 +8,10 @@ from typing import ClassVar
 
 from google import genai
 from google.auth.exceptions import DefaultCredentialsError
+from google.auth.exceptions import TransportError as SignInTransportError
 from google.genai import types
 from google.genai.errors import APIError
-from httpx2 import TimeoutException
+from httpx2 import TimeoutException, TransportError
 from pydantic import BaseModel, ValidationError
 
 from farkad_ai.models.port import (
@@ -96,6 +97,10 @@ class VertexModel(Model):
             raise ModelUnavailableError(
                 tier, choice.model, Unavailability.timed_out, type(error).__name__
             ) from error
+        except (TransportError, SignInTransportError) as error:
+            raise ModelUnavailableError(
+                tier, choice.model, Unavailability.provider_refused, type(error).__name__
+            ) from error
         latency_ms = int((time.monotonic() - started) * 1000)
         usage = _usage(response, prompt, choice.model, latency_ms)
         try:
@@ -135,20 +140,15 @@ def _usage(
     response: types.GenerateContentResponse, prompt: Prompt, model: str, latency_ms: int
 ) -> Usage | None:
     metadata = response.usage_metadata
-    if (
-        metadata is None
-        or metadata.prompt_token_count is None
-        or metadata.candidates_token_count is None
-    ):
+    if metadata is None or metadata.prompt_token_count is None:
         return None
-    # `thoughts_token_count` and `cached_content_token_count` are absent, not zero, when there were
-    # none: https://googleapis.github.io/python-genai/
+    # A count is absent, not zero, when there were none: https://googleapis.github.io/python-genai/
     return Usage.answering(
         prompt,
         model=model,
         input_tokens=metadata.prompt_token_count,
         cached_input_tokens=metadata.cached_content_token_count or 0,
-        output_tokens=metadata.candidates_token_count + (metadata.thoughts_token_count or 0),
+        output_tokens=(metadata.candidates_token_count or 0) + (metadata.thoughts_token_count or 0),
         latency_ms=latency_ms,
     )
 

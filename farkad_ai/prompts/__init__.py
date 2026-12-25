@@ -17,10 +17,6 @@ class PromptAsset:
     name: str
     text: str
 
-    @property
-    def version(self) -> str:
-        return version_of(self.text)
-
     def format(self, **values: object) -> str:
         return self.text.format(**values)
 
