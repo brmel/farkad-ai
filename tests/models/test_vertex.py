@@ -67,9 +67,8 @@ async def vertex_usage(response: Mock) -> Usage:
     [
         answered(None),
         counted(prompt=None, candidates=800),
-        counted(prompt=9_000, candidates=None),
     ],
-    ids=["no usage", "no input count", "no output count"],
+    ids=["no usage", "no input count"],
 )
 async def test_an_answer_that_does_not_count_its_tokens_is_refused(response: Mock) -> None:
     with pytest.raises(ModelUnavailableError) as refused:
@@ -93,6 +92,13 @@ async def test_the_tokens_served_from_the_cache_are_reported() -> None:
 
 
 @pytest.mark.anyio
+async def test_an_answer_with_no_words_still_reports_what_it_read() -> None:
+    usage = await vertex_usage(counted(prompt=9_000, candidates=None))
+
+    assert (usage.input_tokens, usage.output_tokens) == (9_000, 0)
+
+
+@pytest.mark.anyio
 async def test_an_answer_that_runs_on_is_cut_short_and_refused_as_unparsed() -> None:
     client = Mock()
     client.aio.models.generate_content = AsyncMock(
@@ -109,6 +115,7 @@ async def test_an_answer_that_runs_on_is_cut_short_and_refused_as_unparsed() -> 
 
 
 HANGS = 0
+DROPS = -1
 
 
 class Vertex:
@@ -125,6 +132,8 @@ class Vertex:
         self.waited.append(request.extensions["timeout"]["read"])
         if status == HANGS:
             raise httpx2.ReadTimeout("no answer within the wait", request=request)
+        if status == DROPS:
+            raise httpx2.ConnectError("the connection dropped", request=request)
         body = ANSWER if status == httpx2.codes.OK else {"error": {"code": status}}
         return httpx2.Response(status, json=body, request=request)
 
@@ -196,3 +205,15 @@ async def test_a_model_that_never_answers_is_given_up_on_after_each_attempt_time
 
     assert given_up.value.because is Unavailability.timed_out
     assert vertex.waited == [EACH_ATTEMPT.total_seconds()] * ATTEMPTS
+
+
+@pytest.mark.anyio
+async def test_a_dropped_connection_is_a_refusal_the_caller_can_name(
+    vertex_answering: Callable[..., Vertex],
+) -> None:
+    vertex_answering(DROPS)
+
+    with pytest.raises(ModelUnavailableError) as dropped:
+        await ask()
+
+    assert dropped.value.because is Unavailability.provider_refused

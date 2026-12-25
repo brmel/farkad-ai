@@ -15,7 +15,7 @@ from farkad_ai.eval.example import (
 )
 from farkad_ai.eval.pillars import EXAMPLE_CATALOGUE, EXAMPLE_PILLARS
 from farkad_ai.eval.providers import ProviderName, connect
-from farkad_ai.models.port import MissingCredentialsError, Model
+from farkad_ai.models.port import MissingCredentialsError, Model, ModelUnavailableError
 from farkad_ai.models.recorded import NoRecordedResponseError
 from farkad_ai.pipeline.engine import TwoPassCaptureEngine
 from farkad_ai.pipeline.port import CaptureRequest, Logged
@@ -77,6 +77,9 @@ def _print_capture(model: Model, text: str) -> int:
         sys.stderr.write(
             "Only the gold set's sentences are recorded: capture another with --provider vertex\n"
         )
+        return 1
+    except ModelUnavailableError as error:
+        sys.stderr.write(f"The model did not answer: {error}\n")
         return 1
     heard = {
         "transcript": outcome.heard.transcript,
