@@ -10,6 +10,7 @@ pytest.importorskip("google.genai")
 
 import google.auth
 import httpx2
+from google.auth.exceptions import TransportError as SignInTransportError
 from google.genai import types
 from google.oauth2.credentials import Credentials
 
@@ -212,6 +213,23 @@ async def test_a_dropped_connection_is_a_refusal_the_caller_can_name(
     vertex_answering: Callable[..., Vertex],
 ) -> None:
     vertex_answering(DROPS)
+
+    with pytest.raises(ModelUnavailableError) as dropped:
+        await ask()
+
+    assert dropped.value.because is Unavailability.provider_refused
+
+
+@pytest.mark.anyio
+async def test_a_connection_lost_while_signing_in_is_a_refusal_the_caller_can_name(
+    vertex_answering: Callable[..., Vertex], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def dropping(*_: object) -> None:
+        raise SignInTransportError("the connection dropped")  # type: ignore[no-untyped-call, unused-ignore]
+
+    vertex_answering(httpx2.codes.OK)
+    monkeypatch.setattr(Credentials, "expired", True)
+    monkeypatch.setattr(Credentials, "refresh", dropping)
 
     with pytest.raises(ModelUnavailableError) as dropped:
         await ask()

@@ -8,6 +8,7 @@ from typing import ClassVar
 
 from google import genai
 from google.auth.exceptions import DefaultCredentialsError
+from google.auth.exceptions import TransportError as SignInTransportError
 from google.genai import types
 from google.genai.errors import APIError
 from httpx2 import TimeoutException, TransportError
@@ -96,7 +97,7 @@ class VertexModel(Model):
             raise ModelUnavailableError(
                 tier, choice.model, Unavailability.timed_out, type(error).__name__
             ) from error
-        except TransportError as error:
+        except (TransportError, SignInTransportError) as error:
             raise ModelUnavailableError(
                 tier, choice.model, Unavailability.provider_refused, type(error).__name__
             ) from error
