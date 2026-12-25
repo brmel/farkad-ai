@@ -11,7 +11,7 @@ from farkad_ai.eval.scoring import CaptureScore, score_capture
 from farkad_ai.extraction.port import TrackedPillar
 from farkad_ai.models.port import Model, ModelUnavailableError, Unavailability
 from farkad_ai.pipeline.engine import TwoPassCaptureEngine
-from farkad_ai.pipeline.port import CaptureEngine, CaptureRequest, Logged
+from farkad_ai.pipeline.port import CaptureEngine, CaptureRequest, Logged, PillarEntries
 from farkad_ai.routing.port import NothingToLog
 
 
@@ -86,13 +86,17 @@ async def _scored(
         routed=sorted(routes),
         extracted={each.pillar: [entry.values for entry in each.entries] for each in extracted},
         usages=outcome.usages,
-        flagged=[
-            f"{each.pillar}.{finding.field}"
-            for each in extracted
-            for entry in each.entries
-            for finding in entry.findings
-        ],
+        flagged=_flags_in(extracted),
     )
+
+
+def _flags_in(extracted: Iterable[PillarEntries]) -> list[str]:
+    return [
+        f"{each.pillar}.{finding.field}"
+        for each in extracted
+        for entry in each.entries
+        for finding in entry.findings
+    ]
 
 
 def _milliseconds_since(started: float) -> int:
