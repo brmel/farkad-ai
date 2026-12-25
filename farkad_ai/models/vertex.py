@@ -1,7 +1,8 @@
 from __future__ import annotations
 
 import time
-from collections.abc import Mapping
+from collections.abc import Iterator, Mapping
+from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import timedelta
 from typing import ClassVar
@@ -84,23 +85,10 @@ class VertexModel(Model):
     ) -> Completion[T]:
         choice = await self._choices(tier)
         started = time.monotonic()
-        try:
+        with _said_as_unavailable(tier, choice.model):
             response = await self._client.aio.models.generate_content(
                 model=choice.model, contents=_parts(prompt), config=_asking(prompt, schema, choice)
             )
-        except APIError as error:
-            refusal = f"{type(error).__name__} {error.code}"
-            raise ModelUnavailableError(
-                tier, choice.model, Unavailability.provider_refused, refusal
-            ) from error
-        except TimeoutException as error:
-            raise ModelUnavailableError(
-                tier, choice.model, Unavailability.timed_out, type(error).__name__
-            ) from error
-        except (TransportError, SignInTransportError) as error:
-            raise ModelUnavailableError(
-                tier, choice.model, Unavailability.provider_refused, type(error).__name__
-            ) from error
         latency_ms = int((time.monotonic() - started) * 1000)
         usage = _usage(response, prompt, choice.model, latency_ms)
         try:
@@ -121,6 +109,25 @@ class VertexModel(Model):
                 "the response counted no tokens",
             )
         return Completion(value=value, usage=usage)
+
+
+@contextmanager
+def _said_as_unavailable(tier: ModelTier, model: str) -> Iterator[None]:
+    try:
+        yield
+    except APIError as error:
+        refusal = f"{type(error).__name__} {error.code}"
+        raise ModelUnavailableError(
+            tier, model, Unavailability.provider_refused, refusal
+        ) from error
+    except TimeoutException as error:
+        raise ModelUnavailableError(
+            tier, model, Unavailability.timed_out, type(error).__name__
+        ) from error
+    except (TransportError, SignInTransportError) as error:
+        raise ModelUnavailableError(
+            tier, model, Unavailability.provider_refused, type(error).__name__
+        ) from error
 
 
 def _asking(
