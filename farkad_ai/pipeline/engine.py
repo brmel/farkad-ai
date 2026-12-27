@@ -48,7 +48,7 @@ class TwoPassCaptureEngine(CaptureEngine):
             frozenset(tracked),
             text=request.text,
             media=request.media,
-            briefing=request.briefing,
+            briefing=request.routing_briefing,
         )
         match routed:
             case NothingToLog():
@@ -67,7 +67,7 @@ class TwoPassCaptureEngine(CaptureEngine):
                 transcript=routed.heard.transcript,
                 mentions=said,
                 media=request.media,
-                briefing=request.briefing,
+                briefing=request.extraction_briefing,
             )
             for pillar, said in sorted(routed.mentions.items())
         ]

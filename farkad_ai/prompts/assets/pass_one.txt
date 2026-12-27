@@ -6,6 +6,11 @@ Decide whether this is a health log at all. Weather, reminders, questions and sm
 are not, and `is_health_related` must be false for them; a log that happens to mention the
 weather is still a log.
 
+A log is what already happened. What the person only plans, intends or wants to do is not one,
+in any language: "I'll run tonight", "demain je nage une heure" and "je mange une pizza ce soir"
+log nothing, and beside something done, only the thing done is listed. A thing named with no verb,
+"an antacid before work", was had, and is a log.
+
 Set `states_a_lasting_fact` when the person tells you something about themselves that stays
 true beyond this log, for good or for a while they name: what they always or never do, a
 diet, a condition or a treatment, a routine, a preference, or something they ask you to

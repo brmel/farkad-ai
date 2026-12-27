@@ -13,7 +13,8 @@ class CaptureRequest:
     tracked: tuple[TrackedPillar, ...]
     text: str = ""
     media: tuple[MediaBlob, ...] = ()
-    briefing: str = ""
+    routing_briefing: str = ""
+    extraction_briefing: str = ""
 
 
 @dataclass(frozen=True, slots=True)

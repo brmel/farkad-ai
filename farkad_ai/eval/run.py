@@ -61,7 +61,7 @@ async def _scored(
     )
     started = time.perf_counter()
     try:
-        outcome = await engine.capture(replace(case.request(tracked), briefing=briefing))
+        outcome = await engine.capture(replace(case.request(tracked), extraction_briefing=briefing))
     except ModelUnavailableError as unavailable:
         if unavailable.because is not Unavailability.output_did_not_parse:
             raise

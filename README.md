@@ -28,7 +28,7 @@ farkad-ai capture --text "I drank 500 ml of water"
 {
   "transcript": "I drank 500 ml of water",
   "language": "en",
-  "headline": {"en": "500 ml water", "fr": "500 ml d'eau", "ar": "500 مل ماء", "es": "500 ml de agua"},
+  "headline": {"en": "500 ml of water", "fr": "500 ml d'eau", "ar": "٥٠٠ مل من الماء", "es": "500 ml de agua"},
   "entries": {"water": [{"category": "water", "count": null, "volume_ml": 500.0}]},
   "refused": {}
 }
@@ -52,7 +52,7 @@ A change to a prompt, a schema or a topic needs new recordings, as
 
 ## Status
 
-Gold set on `gemini-3.5-flash-lite`, recorded 2026-12-05 (`farkad-ai eval` for the full table):
+Gold set on `gemini-3.5-flash-lite`, recorded 2026-12-27 (`farkad-ai eval` for the full table):
 
 | Language | Cases | Routing | Fields | Validators |
 | --- | --: | --: | --: | --: |
@@ -72,7 +72,7 @@ Too small to be a benchmark: it catches a regression in a prompt or a schema.
 - ✅ A [cascade](https://arxiv.org/abs/2305.05176) to a stronger model when an answer does not parse
 - ✅ A [reasoning budget](https://ai.google.dev/gemini-api/docs/thinking) per tier and [implicit caching](https://ai.google.dev/gemini-api/docs/caching)
 - ✅ Four languages and code-switching in one sentence, with a headline in each language
-- ✅ Long-term memory of facts and habits, briefed to both passes
+- ✅ Long-term memory of facts and habits, briefed to pass two
 - ✅ Recompute of derived fields after an edit
 - ✅ Recorded answers, so tests and the eval run offline and give the same result every time
 
@@ -135,9 +135,8 @@ the user tracks, such as food, water or sleep.
 ```mermaid
 flowchart TD
     input["Text · voice · photo"] --> route["① Route<br/>topics, a headline in each language,<br/>and a transcript for voice or photo"]
-    memory[("Memory<br/>facts · habits")] -. briefing .-> route
+    memory[("Memory<br/>facts · habits")] -. briefing .-> extract
     route --> extract["② Extract<br/>one call per topic, in parallel"]
-    memory -. briefing .-> extract
     extract --> parsed{"Parses?"}
     parsed -- no --> stronger["Ask the stronger model"] --> parsed
     parsed -- yes --> entries["Structured entries"]
@@ -157,7 +156,7 @@ adds nothing to either, since its size is unknown.
 | `pipeline/` | the `CaptureEngine` port, `TwoPassCaptureEngine`, the results |
 | `routing/` | pass one: topics, language, transcript, headline |
 | `extraction/` | pass two per topic, its escalation, and recompute after an edit |
-| `memory/` | lasting facts, habit baselines, and the briefing both passes receive |
+| `memory/` | lasting facts, habit baselines, and the briefing pass two receives |
 | `models/` | the `Model` port; `vertex.py` (Gemini), `recorded.py` (replay and record) |
 | `prompts/` | every word the model reads, versioned by hash |
 | `eval/` | the gold set, scoring, recordings and the example topics |

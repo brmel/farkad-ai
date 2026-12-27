@@ -1,0 +1,23 @@
+{
+  "tier": "fast",
+  "schema": "LogBatch",
+  "instructions": "Extract every exercise entry from what you are given, and nothing else.\n\nDistances in metres, durations in minutes.\n\nYou are given the part of a log that is exercise, one thing per line, in the words the log used.\nReturn one entry for each line, two only where a line is really two things. An entry's name and\namounts come from its own line.\n\nLeave a field out rather than invent it. What the person said without a number is not a guess:\nread it onto the field's own scale. A field from 1 poor to 5 excellent has a value for\n\"terrible\", \"a large slice\" is more than a slice, and \"one sachet\" or \"three gummies\" is that many\nof the product's usual serving. In Darija, \u0631\u0628\u0639\u0629 is four and \u0631\u0628\u0639\u064a\u0646 is forty.\n\n`when` is set only when the person said when that entry happened, and is null otherwise:\n\n- `day_offset` counts days from today: 0 today, -1 yesterday, -7 this day last week.\n- `clock` is HH:MM, only from an hour they said: \"six in the evening\" is 18:00, dinner at 8 is\n  20:00, breakfast at 8 is 08:00.\n- `part_of_day` is the part of the day they named, or the one the meal they named is eaten in,\n  when they said no hour. Never turn it into a clock.\n\nWorked examples:\n\"swam 1.5 km\" \u2192 {\"category\": \"swim\", \"distance_m\": 1500}\n\nThe whole log, only for what it says about when or how. The rest of it is recorded elsewhere:\n\u0645\u0634\u064a\u062a \u062b\u0644\u0627\u062b\u064a\u0646 \u062f\u0642\u064a\u0642\u0629 puis j'ai bu un grand verre d'eau",
+  "utterance": "\u0645\u0634\u064a\u062a \u062b\u0644\u0627\u062b\u064a\u0646 \u062f\u0642\u064a\u0642\u0629",
+  "value": {
+    "entries": [
+      {
+        "category": "walk",
+        "duration_minutes": 30.0,
+        "distance_m": null,
+        "when": null
+      }
+    ]
+  },
+  "usage": {
+    "model": "gemini-3.5-flash-lite",
+    "input_tokens": 803,
+    "cached_input_tokens": 0,
+    "output_tokens": 36,
+    "latency_ms": 719
+  }
+}
