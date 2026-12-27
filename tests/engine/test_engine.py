@@ -100,6 +100,22 @@ async def test_each_tracked_pillar_named_comes_back_with_its_entries() -> None:
     assert [usage.step for usage in outcome.usages] == ["routing", "extraction"]
 
 
+async def test_each_briefing_reaches_its_own_call_alone() -> None:
+    model = AnswersByStep(routing=heard(("water", "a glass")), extraction=entries("glass"))
+
+    await TwoPassCaptureEngine(model, CATALOGUE, headline_languages=HEADLINE_LANGUAGES).capture(
+        CaptureRequest(
+            tracked=(WATER,), text="said", routing_briefing="A photo.", extraction_briefing="Vegan."
+        )
+    )
+
+    told = {prompt.step: prompt.instructions for prompt, _ in model.asked}
+    assert "A photo." in told[PipelineStep.routing]
+    assert "Vegan." not in told[PipelineStep.routing]
+    assert "Vegan." in told[PipelineStep.extraction]
+    assert "A photo." not in told[PipelineStep.extraction]
+
+
 async def test_the_pillars_a_capture_names_are_extracted_at_the_same_time() -> None:
     model = Overlapping(
         routing=heard(("water", "a glass"), ("food", "an egg")), extraction=entries("glass")

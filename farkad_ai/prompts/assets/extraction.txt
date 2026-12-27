@@ -2,39 +2,25 @@ Extract every {title} entry from what you are given, and nothing else.
 
 {guidance}
 
-What you are given is the part of a log that is {title}, one thing per line, in the words
-the log used. Return one entry for each line — two only where a line is really two things.
-An entry is that thing alone: its name and its amounts come from its own line.
+You are given the part of a log that is {title}, one thing per line, in the words the log used.
+Return one entry for each line, two only where a line is really two things. An entry's name and
+amounts come from its own line.
 
-Leave a field out rather than inventing a value for it; a missing field is honest, a
-guessed one is not.
+Leave a field out rather than invent it. What the person said without a number is not a guess:
+read it onto the field's own scale. A field from 1 poor to 5 excellent has a value for
+"terrible", "a large slice" is more than a slice, and "one sachet" or "three gummies" is that many
+of the product's usual serving. In Darija, ربعة is four and ربعين is forty.
 
-A word the user actually said is not a guess. Read it onto the field's own scale: a
-field described as 1 poor to 5 excellent has a value for "terrible", and a stated size or
-intensity changes the amount you would otherwise have assumed — "a large slice" is more
-than a slice. A count of servings is a stated amount too: "one sachet", "a spoonful", "three
-gummies" is that many of the product's usual serving, so estimate the amount from it.
-Omitting is for what the user left unsaid, not for what they said without a number.
-A number said in words keeps its value in a dialect that shortens it: in Darija, ربعة is
-four and ربعين is forty, as أربعة and أربعين are.
+`when` is set only when the person said when that entry happened, and is null otherwise:
 
-Each entry carries its own `when`, set only when the user said when *that* entry happened;
-leave it null otherwise, because guessing a time is worse than leaving it to the pillar's
-own rule. Split what they said into:
-
-- `day_offset`, counting days from today: 0 today, -1 yesterday, -7 this day last week.
-- `clock`, the local time as HH:MM, only from an hour the user said. A part of the day beside
-  it settles am or pm: "at six in the evening" is 18:00. An hour said alone is the one that
-  fits what was had: dinner at 8 is 20:00, breakfast at 8 is 08:00.
-- `part_of_day`, only when the user named a part of the day or a meal but no hour: the part
-  they named, or the one that meal is eaten in. Never turn it into a clock time.
-
-Never return a date, a month or a year, and never work out today's date; the offset and the
-clock are resolved against the user's own timezone afterwards.
+- `day_offset` counts days from today: 0 today, -1 yesterday, -7 this day last week.
+- `clock` is HH:MM, only from an hour they said: "six in the evening" is 18:00, dinner at 8 is
+  20:00, breakfast at 8 is 08:00.
+- `part_of_day` is the part of the day they named, or the one the meal they named is eaten in,
+  when they said no hour. Never turn it into a clock.
 
 Worked examples:
 {examples}
 
-{briefing}The whole log, for what it says about when or how — never as more things to record, because
-the rest of it is recorded elsewhere and recording it here would count it twice:
+{briefing}The whole log, only for what it says about when or how. The rest of it is recorded elsewhere:
 {log}
